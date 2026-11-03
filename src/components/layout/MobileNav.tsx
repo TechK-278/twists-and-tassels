@@ -34,8 +34,8 @@ export function MobileNav() {
           <ul>
             {mainNav
               .filter((i) => i.label !== "Categories")
-              .map((item) => (
-                <li key={item.to}>
+              .map((item, i) => (
+                <li key={item.to} className="animate-[fade-up_.4s_ease-out_both]" style={{ animationDelay: `${80 + i * 45}ms` }}>
                   <NavLink
                     to={item.to}
                     end={item.to === "/"}
@@ -60,8 +60,8 @@ export function MobileNav() {
           <ul className="grid grid-cols-2 gap-2">
             {categories.map((c) => (
               <li key={c.slug}>
-                <Link to={`/category/${c.slug}`} className="flex items-center gap-2.5 rounded-sm bg-cream p-2 text-sm">
-                  <img src={c.image} alt="" className="size-9 rounded-sm object-cover" loading="lazy" />
+                <Link to={`/category/${c.slug}`} className="flex items-center gap-2.5 rounded-xl bg-cream p-2 text-sm">
+                  <img src={c.image} alt="" className="size-9 rounded-lg object-cover" loading="lazy" />
                   {c.name}
                 </Link>
               </li>

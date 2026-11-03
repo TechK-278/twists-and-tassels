@@ -49,7 +49,7 @@ export default function WorkshopsPage() {
 
       {/* Highlights */}
       <section className="border-b border-line bg-ivory py-12">
-        <ul className="container-page grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="container-page grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {workshopHighlights.map((h) => (
             <li key={h.title} className="flex gap-3">
               <Check className="mt-1 size-5 shrink-0 text-sage" aria-hidden />
@@ -71,12 +71,12 @@ export default function WorkshopsPage() {
             description="Dates, venues and fees are announced on Instagram. Register your interest and we'll reach out as soon as details are confirmed."
           />
           {loading ? (
-            <div className="grid animate-shimmer gap-8 md:grid-cols-2">
-              <div className="h-96 bg-blush-soft" />
-              <div className="h-96 bg-blush-soft" />
+            <div className="grid grid-cols-1 animate-shimmer gap-8 md:grid-cols-2">
+              <div className="h-96 rounded-[2rem] bg-blush-soft" />
+              <div className="h-96 rounded-[2rem] bg-blush-soft" />
             </div>
           ) : (
-            <div className="grid gap-8 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               {upcoming.map((w) => (
                 <WorkshopCard key={w.id} workshop={w} onRegister={() => chooseWorkshop(w.id)} />
               ))}
@@ -87,11 +87,11 @@ export default function WorkshopsPage() {
 
       {/* Past */}
       {past.map((w) => (
-        <section key={w.id} className="section bg-sage-soft" aria-labelledby={`past-${w.id}`}>
-          <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <section key={w.id} className="section rounded-[2.5rem] bg-sage-soft mx-3 sm:mx-4 sm:rounded-[4rem]" aria-labelledby={`past-${w.id}`}>
+          <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="grid grid-cols-2 gap-4">
-              <ProductImage src={w.poster} alt={`${w.title} poster`} className="aspect-[4/5]" />
-              {w.gallery?.[0] && <ProductImage src={w.gallery[0]} alt={`${w.title} information poster`} className="mt-10 aspect-[4/5]" />}
+              <ProductImage src={w.poster} alt={`${w.title} poster`} className="aspect-[4/5] rounded-3xl" />
+              {w.gallery?.[0] && <ProductImage src={w.gallery[0]} alt={`${w.title} information poster`} className="mt-10 aspect-[4/5] rounded-3xl" />}
             </div>
             <Reveal>
               <p className="eyebrow">Past workshop</p>
@@ -129,7 +129,7 @@ export default function WorkshopsPage() {
 
       {/* Registration */}
       <section id="register" className="section scroll-mt-24" aria-labelledby="register-heading">
-        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
           <div>
             <p className="eyebrow">Save your seat</p>
             <h2 id="register-heading" className="mt-2 text-3xl sm:text-4xl">
@@ -139,7 +139,7 @@ export default function WorkshopsPage() {
               Fill in the form and we'll contact you with the date, venue and fee as soon as the next workshop is confirmed.
               Registering here doesn't require any payment.
             </p>
-            <ProductImage src="/images/products/purple-yellow-flower-pot-5.jpg" alt="Crochet blossom pot — the kind of piece you'll learn to make" className="mt-8 aspect-[4/3]" />
+            <ProductImage src="/images/products/purple-yellow-flower-pot-5.jpg" alt="Crochet blossom pot — the kind of piece you'll learn to make" className="mt-8 aspect-[4/3] rounded-3xl" />
           </div>
           <RegistrationForm workshops={upcoming} selected={selected} onSelect={setSelected} />
         </div>
@@ -170,12 +170,12 @@ export default function WorkshopsPage() {
 function WorkshopCard({ workshop: w, onRegister }: { workshop: Workshop; onRegister: () => void }) {
   return (
     <Reveal>
-      <article className="flex h-full flex-col border border-line bg-ivory">
+      <article className="flex h-full flex-col overflow-hidden rounded-[2rem] border border-line bg-ivory transition duration-500 mouse:hover:-translate-y-1 mouse:hover:shadow-[0_28px_48px_-32px_rgba(69,53,47,0.5)]">
         <div className="relative">
           <ProductImage src={w.poster} alt={`${w.title} workshop`} className="aspect-[16/10]" />
-          <span className="absolute top-4 left-4 bg-ivory px-3 py-1 text-[0.68rem] font-medium tracking-[0.14em] uppercase">{w.level}</span>
+          <span className="absolute top-4 left-4 rounded-full bg-ivory px-3 py-1 text-[0.68rem] font-medium tracking-[0.14em] uppercase">{w.level}</span>
           {w.isPlaceholder && (
-            <span className="absolute top-4 right-4 bg-lavender px-3 py-1 text-[0.68rem] font-medium tracking-[0.1em] text-ink uppercase">
+            <span className="absolute top-4 right-4 rounded-full bg-lavender px-3 py-1 text-[0.68rem] font-medium tracking-[0.1em] text-ink uppercase">
               Details to be confirmed
             </span>
           )}
@@ -194,7 +194,7 @@ function WorkshopCard({ workshop: w, onRegister }: { workshop: Workshop; onRegis
               value={w.seatsLeft != null && w.seatsTotal != null ? `${w.seatsLeft} of ${w.seatsTotal} left` : "Small group — TBA"}
             />
           </dl>
-          <div className="mt-6 grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-6 border-t border-line pt-6 sm:grid-cols-2">
             <div>
               <h4 className="mb-2 flex items-center gap-1.5 font-sans text-xs font-medium tracking-[0.14em] uppercase">
                 <Sparkles className="size-3.5 text-cocoa" aria-hidden /> You'll learn
@@ -272,7 +272,7 @@ function RegistrationForm({ workshops, selected, onSelect }: { workshops: Worksh
 
   if (reference) {
     return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="border border-line bg-ivory p-8 text-center sm:p-12" role="status">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-[2rem] border border-line bg-ivory p-8 text-center sm:p-12" role="status">
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-sage-soft text-cocoa">
           <CheckCircle2 className="size-8" strokeWidth={1.4} aria-hidden />
         </div>
@@ -296,7 +296,7 @@ function RegistrationForm({ workshops, selected, onSelect }: { workshops: Worksh
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 border border-line bg-ivory p-6 sm:grid-cols-2 sm:p-10">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-5 rounded-[2rem] border border-line bg-ivory p-6 sm:grid-cols-2 sm:p-10">
       <Field id="ws-workshop" label="Workshop" required error={errors.workshopId?.message} className="sm:col-span-2">
         <Select {...register("workshopId", { onChange: (e: React.ChangeEvent<HTMLSelectElement>) => onSelect(e.target.value) })}>
           <option value="">Choose a workshop</option>

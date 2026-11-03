@@ -57,7 +57,7 @@ export default function ContactPage() {
       />
 
       <section className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+        <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
           <div className="space-y-8">
             <div>
               <h2 className="text-2xl">Reach us directly</h2>
@@ -81,7 +81,7 @@ export default function ContactPage() {
               <ContactRow icon={<Clock className="size-5" />} title="Response time" detail="Usually within 24–48 hours" />
             </ul>
 
-            <div className="border border-line bg-lavender-soft p-6">
+            <div className="rounded-3xl border border-line bg-lavender-soft p-6">
               <Briefcase className="size-6 text-cocoa" strokeWidth={1.4} aria-hidden />
               <h2 className="mt-4 text-xl">Business &amp; bulk enquiries</h2>
               <p className="mt-2 text-sm text-muted">
@@ -91,7 +91,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="border border-line bg-ivory p-6 sm:p-10">
+          <div className="rounded-[2rem] border border-line bg-ivory p-6 sm:p-10">
             {reference ? (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-8 text-center" role="status">
                 <div className="mx-auto grid size-16 place-items-center rounded-full bg-sage-soft text-cocoa">
@@ -111,7 +111,7 @@ export default function ContactPage() {
             ) : (
               <>
                 <h2 className="text-3xl">Send a message</h2>
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 grid gap-5 sm:grid-cols-2">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field id="c-name" label="Name" required error={errors.name?.message}>
                     <Input autoComplete="name" {...register("name")} />
                   </Field>

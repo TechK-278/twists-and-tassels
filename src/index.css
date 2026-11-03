@@ -52,6 +52,12 @@
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 }
 
+/* Input-based variants: `mouse:` = precise pointer that can hover (laptops/desktops),
+   `touch:` = everything else (phones, tablets incl. iPads in any orientation).
+   Use these — not screen width — for hover-only UI. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+@custom-variant touch (@media not ((hover: hover) and (pointer: fine)));
+
 @keyframes shimmer {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
@@ -76,6 +82,31 @@
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+/* Gentle bob for floating images and badges. */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+/* Heart "pop" when saving to wishlist. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+/* Badge bump when the bag count changes. */
+@keyframes bump {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer base {
@@ -140,6 +171,7 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

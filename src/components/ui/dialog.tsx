@@ -23,7 +23,7 @@ export function DialogContent({ className, children, hideClose, ...props }: Cont
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm bg-ivory shadow-[0_24px_60px_-20px_rgba(69,53,47,0.35)] animate-[dialog-in_.22s_ease-out] focus:outline-none",
+          "fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-ivory shadow-[0_24px_60px_-20px_rgba(69,53,47,0.35)] animate-[dialog-in_.22s_ease-out] focus:outline-none",
           className,
         )}
         {...props}
@@ -54,8 +54,8 @@ export function SheetContent({
       <DialogPrimitive.Overlay className={overlay} />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 z-50 flex w-[86%] max-w-sm flex-col bg-ivory shadow-xl focus:outline-none",
-          side === "left" ? "left-0 animate-[slide-in-left_.28s_ease-out]" : "right-0 animate-[slide-in-right_.28s_ease-out]",
+          "fixed inset-y-0 z-50 flex w-[86%] max-w-sm flex-col overflow-hidden bg-ivory shadow-xl focus:outline-none",
+          side === "left" ? "left-0 rounded-r-3xl animate-[slide-in-left_.32s_cubic-bezier(.22,1,.36,1)]" : "right-0 rounded-l-3xl animate-[slide-in-right_.32s_cubic-bezier(.22,1,.36,1)]",
           className,
         )}
         {...props}

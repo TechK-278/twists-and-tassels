@@ -75,7 +75,7 @@ export default function CustomOrdersPage() {
       <section className="section bg-ivory" aria-labelledby="how-heading">
         <div className="container-page">
           <SectionHeading eyebrow="How it works" title={<span id="how-heading">From Idea to Heirloom</span>} />
-          <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ icon: Icon, title, text }, i) => (
               <Reveal key={title} delay={i * 0.06}>
                 <li className="relative text-center">
@@ -93,7 +93,7 @@ export default function CustomOrdersPage() {
       </section>
 
       <section className="section" id="request-form" aria-labelledby="form-heading">
-        <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+        <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
           <div>
             <p className="eyebrow">Inspiration</p>
             <h2 className="mt-2 text-3xl">Pieces we've personalised</h2>
@@ -103,14 +103,14 @@ export default function CustomOrdersPage() {
             <div className="mt-8 grid grid-cols-2 gap-3">
               {inspiration.map((p) => (
                 <figure key={p.src}>
-                  <ProductImage src={p.src} alt={p.label} className="aspect-square" />
+                  <ProductImage src={p.src} alt={p.label} className="aspect-square rounded-2xl" />
                   <figcaption className="mt-2 font-accent text-base text-cocoa italic">{p.label}</figcaption>
                 </figure>
               ))}
             </div>
           </div>
 
-          <div className="border border-line bg-ivory p-6 sm:p-10">
+          <div className="rounded-[2rem] border border-line bg-ivory p-6 sm:p-10">
             {reference ? (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-8 text-center" role="status">
                 <div className="mx-auto grid size-16 place-items-center rounded-full bg-sage-soft text-cocoa">
@@ -143,7 +143,7 @@ export default function CustomOrdersPage() {
                 </h2>
                 <p className="mt-2 text-sm text-muted">Fields marked * are required. We'll get back to you to confirm everything before you pay.</p>
 
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 grid gap-5 sm:grid-cols-2">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Field id="co-name" label="Your name" required error={errors.name?.message}>
                     <Input autoComplete="name" {...register("name")} />
                   </Field>

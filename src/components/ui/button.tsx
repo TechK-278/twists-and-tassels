@@ -5,21 +5,21 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/utils/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-sm font-medium tracking-wide transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-center font-sans max-sm:whitespace-normal text-sm font-medium tracking-wide transition-[color,background-color,border-color,box-shadow,translate] duration-300 ease-out disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-300 mouse:hover:[&_.lucide-arrow-right]:translate-x-1",
   {
     variants: {
       variant: {
-        primary: "bg-cocoa text-ivory hover:bg-cocoa-dark",
-        secondary: "border border-cocoa text-cocoa bg-transparent hover:bg-cocoa hover:text-ivory",
+        primary: "bg-cocoa text-ivory hover:bg-cocoa-dark mouse:hover:-translate-y-0.5 mouse:hover:shadow-[0_12px_24px_-12px_rgba(121,92,80,0.7)] active:translate-y-0",
+        secondary: "border border-cocoa text-cocoa bg-transparent hover:bg-cocoa hover:text-ivory mouse:hover:-translate-y-0.5 active:translate-y-0",
         soft: "bg-blush-soft text-ink hover:bg-blush",
         ghost: "text-ink hover:bg-blush-soft",
-        link: "text-cocoa underline-offset-4 hover:underline px-0 h-auto",
+        link: "text-cocoa underline-offset-4 hover:underline px-0 min-h-0 py-0",
         light: "bg-ivory text-ink hover:bg-cream",
       },
       size: {
-        sm: "h-9 px-4 rounded-sm",
-        md: "h-11 px-6 rounded-sm",
-        lg: "h-12 px-8 rounded-sm text-[0.95rem]",
+        sm: "min-h-9 py-1.5 px-4 rounded-full",
+        md: "min-h-11 py-2.5 px-6 rounded-full",
+        lg: "min-h-12 py-3 px-6 sm:px-8 rounded-full text-[0.95rem]",
         icon: "size-10 rounded-full",
       },
     },

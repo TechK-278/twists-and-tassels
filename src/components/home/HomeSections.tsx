@@ -21,7 +21,7 @@ const featuredSlugs = ["flowers", "bouquets", "idols", "handbags", "rakhis", "ac
 export function FeaturedCategories() {
   const list = featuredSlugs.map((s) => categories.find((c) => c.slug === s)!);
   return (
-    <section className="section bg-ivory" aria-labelledby="cat-heading">
+    <section className="section bg-ivory pt-6 sm:pt-8 lg:pt-10" aria-labelledby="cat-heading">
       <div className="container-page">
         <Reveal>
           <SectionHeading
@@ -35,7 +35,7 @@ export function FeaturedCategories() {
             const wide = i === list.length - 1;
             return (
             <Reveal key={c.slug} delay={i * 0.05} className={wide ? "col-span-2" : undefined}>
-              <Link to={`/category/${c.slug}`} className="group relative block h-full overflow-hidden">
+              <Link to={`/category/${c.slug}`} className="group relative block h-full overflow-hidden rounded-2xl sm:rounded-3xl">
                 <ProductImage
                   src={c.image}
                   alt={c.displayName}
@@ -92,7 +92,7 @@ export function BestSellers() {
             </button>
           </div>
         ) : (
-          <ProductGrid products={data ?? []} />
+          <ProductGrid products={data ?? []} className="md:max-lg:[&>*:nth-child(n+7)]:hidden" />
         )}
       </div>
     </section>
@@ -102,11 +102,11 @@ export function BestSellers() {
 /* ----------------------------------- Brand story ----------------------------------- */
 export function BrandStory() {
   return (
-    <section className="section overflow-hidden bg-blush-soft" aria-labelledby="story-heading">
-      <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <section className="section overflow-hidden rounded-[2.5rem] bg-blush-soft mx-3 sm:mx-4 sm:rounded-[4rem]" aria-labelledby="story-heading">
+      <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <ProductImage src="/images/banners/brand-story.jpg" alt="Crochet flower wreath mirror made by hand" className="aspect-[4/5] w-[82%]" />
-          <div className="absolute right-0 -bottom-8 w-[46%] border-[6px] border-blush-soft">
+          <ProductImage src="/images/banners/brand-story.jpg" alt="Crochet flower wreath mirror made by hand" className="aspect-[4/5] w-[82%] rounded-t-full rounded-b-3xl" />
+          <div className="absolute right-0 -bottom-8 w-[46%] animate-[float_6s_ease-in-out_infinite] overflow-hidden rounded-3xl border-[6px] border-blush-soft shadow-[0_20px_40px_-24px_rgba(69,53,47,0.5)]">
             <ProductImage src="/images/products/purple-yellow-flower-pot-2.jpg" alt="Handmade crochet blossom pot held in hand" className="aspect-square" />
           </div>
         </Reveal>
@@ -146,16 +146,16 @@ const reasons = [
 
 export function WhyChooseUs() {
   return (
-    <section className="section bg-ivory" aria-labelledby="why-heading">
+    <section className="section" aria-labelledby="why-heading">
       <div className="container-page">
         <Reveal>
           <SectionHeading eyebrow="Why Twists & Tassels" title={<span id="why-heading">Why Choose Us?</span>} />
         </Reveal>
-        <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {reasons.map(({ icon: Icon, title, text }, i) => (
             <Reveal key={title} delay={i * 0.06}>
-              <li className="text-center">
-                <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full border border-line bg-cream text-cocoa">
+              <li className="group text-center">
+                <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full border border-line bg-ivory text-cocoa transition duration-500 group-hover:-translate-y-1 group-hover:rotate-6 group-hover:bg-blush-soft">
                   <Icon className="size-6" strokeWidth={1.4} aria-hidden />
                 </div>
                 <h3 className="text-lg">{title}</h3>
@@ -174,13 +174,13 @@ export function CustomOrderBanner() {
   return (
     <section className="section" aria-labelledby="custom-heading">
       <div className="container-page">
-        <div className="grid overflow-hidden bg-lavender-soft md:grid-cols-2">
+        <div className="grid grid-cols-1 overflow-hidden rounded-[2rem] bg-lavender-soft sm:rounded-[2.5rem] md:grid-cols-2">
           <ProductImage
             src="/images/banners/custom-order.jpg"
             alt="Custom crochet bouquet with maroon sunflowers, daisies and two chicks"
             className="aspect-[4/3] md:aspect-auto md:min-h-[28rem]"
           />
-          <Reveal className="flex flex-col justify-center p-8 sm:p-12 lg:p-16">
+          <Reveal className="flex min-w-0 flex-col justify-center p-6 sm:p-12 lg:p-16">
             <p className="eyebrow">Custom creations</p>
             <h2 id="custom-heading" className="mt-2 text-3xl sm:text-[2.6rem]">
               Dream It. <span className="font-accent text-cocoa italic">We'll Crochet It.</span>
@@ -216,8 +216,8 @@ export function WorkshopPromo() {
   const upcoming = workshops.find((w) => w.status === "upcoming");
   const past = workshops.find((w) => w.status === "past");
   return (
-    <section className="section bg-sage-soft" aria-labelledby="ws-heading">
-      <div className="container-page grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+    <section className="section rounded-[2.5rem] bg-sage-soft mx-3 sm:mx-4 sm:rounded-[4rem]" aria-labelledby="ws-heading">
+      <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
         <Reveal>
           <p className="eyebrow">Learn with us</p>
           <h2 id="ws-heading" className="mt-2 text-3xl sm:text-[2.6rem]">
@@ -228,7 +228,7 @@ export function WorkshopPromo() {
             included — you'll go home with your own handmade creation.
           </p>
           {upcoming && (
-            <div className="mt-8 border-l-2 border-cocoa bg-ivory/70 p-5">
+            <div className="mt-8 rounded-2xl border-l-4 border-cocoa bg-ivory/70 p-5">
               <p className="text-[0.68rem] tracking-[0.18em] text-cocoa uppercase">Coming up next</p>
               <h3 className="mt-1 text-xl">{upcoming.title}</h3>
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
@@ -255,8 +255,8 @@ export function WorkshopPromo() {
         </Reveal>
         {past && (
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
-            <ProductImage src={past.poster} alt={`${past.title} poster`} className="aspect-[4/5]" />
-            <ProductImage src={past.gallery?.[0]} alt={`${past.title} details poster`} className="mt-10 aspect-[4/5]" />
+            <ProductImage src={past.poster} alt={`${past.title} poster`} className="aspect-[4/5] rounded-3xl shadow-[0_24px_40px_-28px_rgba(69,53,47,0.6)]" />
+            <ProductImage src={past.gallery?.[0]} alt={`${past.title} details poster`} className="mt-10 aspect-[4/5] rounded-3xl shadow-[0_24px_40px_-28px_rgba(69,53,47,0.6)]" />
           </Reveal>
         )}
       </div>
@@ -267,7 +267,7 @@ export function WorkshopPromo() {
 /* ----------------------------------- Testimonials ----------------------------------- */
 export function Testimonials() {
   return (
-    <section className="section bg-ivory" aria-labelledby="love-heading">
+    <section className="section" aria-labelledby="love-heading">
       <div className="container-page">
         <Reveal>
           <SectionHeading eyebrow="Kind words" title={<span id="love-heading">Wrapped in Love</span>} className="mb-4 sm:mb-4" />
@@ -275,10 +275,10 @@ export function Testimonials() {
             Demo testimonials — sample content to be replaced with real customer reviews.
           </p>
         </Reveal>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {testimonials.map((t, i) => (
             <Reveal key={t.id} delay={i * 0.06}>
-              <figure className="flex h-full flex-col border border-line bg-cream p-7">
+              <figure className="flex h-full flex-col rounded-3xl border border-line bg-ivory p-7 transition duration-500 mouse:hover:-translate-y-1 mouse:hover:shadow-[0_24px_40px_-28px_rgba(69,53,47,0.45)]">
                 <Stars rating={t.rating} />
                 <blockquote className="mt-5 flex-1 font-accent text-[1.2rem] leading-snug text-ink italic">“{t.quote}”</blockquote>
                 <figcaption className="mt-6 border-t border-line pt-4 text-sm">
@@ -304,7 +304,7 @@ export function InstagramGallery() {
         <Reveal>
           <SectionHeading
             eyebrow="Follow along"
-            title={<span id="ig-heading">{site.instagram.handle}</span>}
+            title={<span id="ig-heading" className="[overflow-wrap:anywhere]">{site.instagram.handle}</span>}
             description="New pieces, behind-the-scenes and workshop news — straight from the crochet table."
           />
         </Reveal>
@@ -326,7 +326,7 @@ export function InstagramGallery() {
           </a>
         ))}
       </div>
-      <div className="flex justify-center bg-cream py-10">
+      <div className="flex justify-center py-10">
         <Button asChild variant="secondary">
           <a href={site.instagram.url} target="_blank" rel="noreferrer">
             <InstagramIcon /> Follow on Instagram
@@ -367,7 +367,7 @@ export function Newsletter() {
   };
 
   return (
-    <section className="border-t border-line bg-blush-soft py-16 sm:py-20" aria-labelledby="nl-heading">
+    <section className="rounded-t-[2.5rem] bg-blush-soft py-16 sm:rounded-t-[4rem] sm:py-20" aria-labelledby="nl-heading">
       <div className="container-page mx-auto max-w-2xl text-center">
         <Ornament className="mb-6" />
         <h2 id="nl-heading" className="text-3xl sm:text-4xl">
@@ -392,7 +392,7 @@ export function Newsletter() {
                 placeholder="Your email address"
                 aria-invalid={!!error || undefined}
                 aria-describedby={error ? "nl-error" : undefined}
-                className="h-12 w-full rounded-sm border border-line bg-ivory px-4 text-sm outline-none focus:border-cocoa aria-[invalid=true]:border-danger"
+                className="h-12 w-full rounded-full border border-line bg-ivory px-5 text-sm outline-none focus:border-cocoa aria-[invalid=true]:border-danger"
               />
               {error && (
                 <p id="nl-error" role="alert" className="mt-1.5 text-xs text-danger">

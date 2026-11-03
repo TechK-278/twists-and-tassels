@@ -48,7 +48,7 @@ export default function CartPage() {
             }
           />
         ) : (
-          <div className="grid gap-12 lg:grid-cols-[1fr_380px]">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_380px]">
             <section aria-labelledby="bag-items">
               <h2 id="bag-items" className="sr-only">
                 Items in your bag
@@ -58,7 +58,7 @@ export default function CartPage() {
                 {items.map((item) => (
                   <li key={item.lineId} className="flex gap-4 py-6 sm:gap-6">
                     <Link to={`/product/${item.slug}`} className="w-24 shrink-0 sm:w-32">
-                      <ProductImage src={item.image} alt={item.name} className="aspect-[4/5]" />
+                      <ProductImage src={item.image} alt={item.name} className="aspect-[4/5] rounded-xl" />
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex justify-between gap-4">
@@ -105,12 +105,12 @@ export default function CartPage() {
             </section>
 
             <aside aria-labelledby="summary-heading" className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start">
-              <div className="border border-line bg-ivory p-6 sm:p-8">
+              <div className="rounded-3xl border border-line bg-ivory p-6 sm:p-8">
                 <h2 id="summary-heading" className="mb-6 text-2xl">
                   Order Summary
                 </h2>
                 <OrderTotals {...totals} />
-                <div className="mt-6 flex gap-3 bg-cream p-3 text-xs text-muted">
+                <div className="mt-6 flex gap-3 rounded-xl bg-cream p-3 text-xs text-muted">
                   <Truck className="size-4 shrink-0 text-cocoa" aria-hidden />
                   <span>
                     Estimated delivery: {site.shipping.estimatedDelivery}. Made-to-order pieces need extra crafting time.

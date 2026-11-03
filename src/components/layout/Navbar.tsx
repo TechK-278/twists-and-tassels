@@ -46,7 +46,7 @@ export function Navbar() {
           </IconButton>
         </div>
 
-        <Logo className="max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2" />
+        <Logo className="min-[400px]:max-lg:absolute min-[400px]:max-lg:left-1/2 min-[400px]:max-lg:-translate-x-1/2" />
 
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-7 xl:gap-8">
@@ -92,15 +92,15 @@ function CategoriesMenu({ active }: { active: boolean }) {
         <DropdownMenu.Content
           align="center"
           sideOffset={14}
-          className="z-50 grid w-[30rem] grid-cols-2 gap-1 border border-line bg-ivory p-3 shadow-[0_18px_40px_-20px_rgba(69,53,47,0.35)] animate-[fade-in_.18s_ease-out]"
+          className="z-50 grid w-[30rem] grid-cols-2 gap-1 rounded-2xl border border-line bg-ivory p-3 shadow-[0_18px_40px_-20px_rgba(69,53,47,0.35)] animate-[fade-in_.18s_ease-out]"
         >
           {categories.map((c) => (
             <DropdownMenu.Item key={c.slug} asChild>
               <Link
                 to={`/category/${c.slug}`}
-                className="flex items-center gap-3 rounded-sm p-2 outline-none transition-colors hover:bg-blush-soft focus:bg-blush-soft"
+                className="flex items-center gap-3 rounded-xl p-2 outline-none transition-colors hover:bg-blush-soft focus:bg-blush-soft"
               >
-                <img src={c.image} alt="" className="size-12 rounded-sm object-cover" loading="lazy" />
+                <img src={c.image} alt="" className="size-12 rounded-lg object-cover" loading="lazy" />
                 <span>
                   <span className="block font-serif text-[0.95rem] text-ink">{c.displayName}</span>
                   <span className="block text-xs text-muted">{c.tagline}</span>
@@ -143,7 +143,7 @@ function IconButton({
   );
   const badge =
     count && count > 0 ? (
-      <span className="absolute top-1 right-0.5 grid min-w-4 place-items-center rounded-full bg-cocoa px-1 text-[0.6rem] leading-4 font-medium text-ivory">
+      <span key={count} className="absolute top-1 right-0.5 grid min-w-4 animate-[bump_.45s_ease-out] place-items-center rounded-full bg-cocoa px-1 text-[0.6rem] leading-4 font-medium text-ivory">
         {count > 99 ? "99+" : count}
       </span>
     ) : null;

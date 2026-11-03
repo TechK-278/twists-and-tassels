@@ -77,7 +77,7 @@ export function PageHeader({
   image?: string;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-line bg-ivory">
+    <header className="relative overflow-hidden rounded-b-[2rem] bg-ivory shadow-[0_1px_0_var(--color-line)] sm:rounded-b-[3rem]">
       {image && (
         <img
           src={image}
@@ -104,7 +104,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           <li key={`${c.label}-${i}`} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="size-3" aria-hidden />}
             {c.to ? (
-              <Link to={c.to} className="transition-colors hover:text-cocoa">
+              <Link to={c.to} className="-my-2 inline-block py-2 transition-colors hover:text-cocoa">
                 {c.label}
               </Link>
             ) : (
@@ -135,7 +135,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("mx-auto flex max-w-md flex-col items-center py-16 text-center", className)}>
-      <div className="mb-6 grid size-20 place-items-center rounded-full bg-blush-soft text-cocoa [&_svg]:size-8">{icon}</div>
+      <div className="mb-6 grid size-20 animate-[float_5s_ease-in-out_infinite] place-items-center rounded-full bg-blush-soft text-cocoa [&_svg]:size-8">{icon}</div>
       <h2 className="text-2xl">{title}</h2>
       {description && <p className="mt-3 text-muted">{description}</p>}
       {action && <div className="mt-8">{action}</div>}
@@ -148,7 +148,7 @@ export function DemoNotice({ children, className }: { children: ReactNode; class
   return (
     <div
       role="note"
-      className={cn("flex gap-3 rounded-sm border border-lavender bg-lavender-soft px-4 py-3 text-sm text-ink", className)}
+      className={cn("flex gap-3 rounded-2xl border border-lavender bg-lavender-soft px-4 py-3 text-sm text-ink", className)}
     >
       <Info className="mt-0.5 size-4 shrink-0 text-cocoa" aria-hidden />
       <div>{children}</div>

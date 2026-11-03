@@ -28,7 +28,7 @@ export function QuickViewDialog() {
     <Dialog open={!!product} onOpenChange={(open) => !open && close()}>
       {product && (
         <DialogContent className="max-w-3xl">
-          <div className="grid md:grid-cols-2">
+          <div className="grid grid-cols-1 md:grid-cols-2">
             <ProductImage src={product.images[0]} alt={product.name} className="aspect-[4/5] w-full md:aspect-auto md:h-full" />
             <div className="flex flex-col p-6 sm:p-8">
               <p className="text-[0.7rem] tracking-[0.16em] text-muted uppercase">{categoryName(product.category)}</p>
@@ -51,12 +51,12 @@ export function QuickViewDialog() {
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="size-11 rounded-sm"
+                  className="size-11"
                   onClick={() => toggleWishlist(product)}
                   aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
                   aria-pressed={wished}
                 >
-                  <Heart className={cn(wished && "fill-current")} />
+                  <Heart key={String(wished)} className={cn(wished && "animate-[pop_.45s_ease-out] fill-current")} />
                 </Button>
               </div>
 

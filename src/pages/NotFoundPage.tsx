@@ -13,7 +13,7 @@ export default function NotFoundPage({
   return (
     <>
       <Seo title="Page not found" description={message} />
-      <section className="container-page grid items-center gap-12 py-16 sm:py-24 md:grid-cols-2">
+      <section className="container-page grid grid-cols-1 items-center gap-12 py-16 sm:py-24 md:grid-cols-2">
         <div className="order-2 md:order-1">
           <p className="font-accent text-7xl text-cocoa/40 italic sm:text-8xl">404</p>
           <h1 className="mt-4 text-3xl sm:text-4xl">{title}</h1>
@@ -31,7 +31,7 @@ export default function NotFoundPage({
         <ProductImage
           src="/images/products/frog-buddy-1.jpg"
           alt="A crochet frog looking a little lost"
-          className="order-1 mx-auto aspect-[4/5] w-full max-w-sm rounded-t-full md:order-2"
+          className="order-1 mx-auto aspect-[4/5] w-full max-w-sm animate-[float_6s_ease-in-out_infinite] rounded-t-full rounded-b-3xl md:order-2"
         />
       </section>
     </>

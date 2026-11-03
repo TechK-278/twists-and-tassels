@@ -81,7 +81,7 @@ export function ColorSwatches({
             )}
           >
             <span
-              className={cn("block rounded-full border border-ink/10", size === "md" ? "size-7" : "size-5")}
+              className={cn("block rounded-full border border-ink/10", size === "md" ? "size-8 lg:size-7" : "size-6 lg:size-5")}
               style={{ backgroundColor: c.hex }}
             />
           </button>
@@ -107,11 +107,11 @@ export function QuantitySelector({
   size?: "sm" | "md";
 }) {
   const btn = cn(
-    "grid place-items-center text-ink transition hover:bg-blush-soft disabled:opacity-35 disabled:hover:bg-transparent",
+    "grid place-items-center rounded-full text-ink transition hover:bg-blush-soft disabled:opacity-35 disabled:hover:bg-transparent",
     size === "md" ? "size-11" : "size-9",
   );
   return (
-    <div className="inline-flex items-center rounded-sm border border-line bg-ivory" role="group" aria-label={label}>
+    <div className="inline-flex items-center rounded-full border border-line bg-ivory" role="group" aria-label={label}>
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Decrease quantity">
         <Minus className="size-3.5" />
       </button>
@@ -136,7 +136,7 @@ export function ProductBadges({ product, className }: { product: Product; classN
   return (
     <div className={cn("flex flex-col items-start gap-1.5", className)}>
       {badges.map((b) => (
-        <span key={b.label} className={cn("px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.12em] uppercase", b.cls)}>
+        <span key={b.label} className={cn("rounded-full px-2.5 py-1 text-[0.68rem] font-medium tracking-[0.12em] uppercase shadow-sm", b.cls)}>
           {b.label}
         </span>
       ))}

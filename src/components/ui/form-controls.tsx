@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/utils/cn";
 
 const fieldBase =
-  "w-full rounded-sm border border-line bg-ivory px-3.5 text-[0.92rem] text-ink placeholder:text-muted/70 transition-colors focus-visible:outline-none focus-visible:border-cocoa focus-visible:ring-2 focus-visible:ring-cocoa/15 disabled:opacity-60 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/10";
+  "w-full rounded-xl border border-line bg-ivory px-3.5 text-[0.92rem] text-ink placeholder:text-muted/70 transition-colors focus-visible:outline-none focus-visible:border-cocoa focus-visible:ring-2 focus-visible:ring-cocoa/15 disabled:opacity-60 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/10";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn(fieldBase, "h-11", className)} {...props} />,
@@ -18,9 +18,12 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 Textarea.displayName = "Textarea";
 
 /** Styled native select — accessible and mobile-friendly by default. */
-export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className, children, ...props }, ref) => (
-    <div className="relative">
+export const Select = React.forwardRef<
+  HTMLSelectElement,
+  React.SelectHTMLAttributes<HTMLSelectElement> & { wrapperClassName?: string }
+>(
+  ({ className, wrapperClassName, children, ...props }, ref) => (
+    <div className={cn("relative", wrapperClassName)}>
       <select ref={ref} className={cn(fieldBase, "h-11 appearance-none pr-10", className)} {...props}>
         {children}
       </select>

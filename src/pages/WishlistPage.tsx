@@ -69,7 +69,7 @@ export default function WishlistPage() {
                 <li key={p.id} className="flex flex-col">
                   <div className="relative">
                     <Link to={`/product/${p.slug}`}>
-                      <ProductImage src={p.images[0]} alt={p.name} className="aspect-[4/5]" />
+                      <ProductImage src={p.images[0]} alt={p.name} className="aspect-[4/5] rounded-2xl" />
                     </Link>
                     <button
                       type="button"

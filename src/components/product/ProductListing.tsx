@@ -100,8 +100,8 @@ export function ProductListing({ fixedCategory }: { fixedCategory?: CategorySlug
       {/* Toolbar */}
       <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-center md:justify-between">
         <SearchBox key={search} initial={search} onSearch={(q) => update({ q: q || null })} />
-        <div className="flex items-center gap-3">
-          <Button variant="secondary" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
+        <div className="flex w-full items-center gap-3 md:w-auto">
+          <Button variant="secondary" className="shrink-0 px-4 lg:hidden" onClick={() => setFiltersOpen(true)}>
             <SlidersHorizontal /> Filters{activeChips.length > 0 && ` (${activeChips.length})`}
           </Button>
           <label htmlFor="sort" className="sr-only">
@@ -111,7 +111,8 @@ export function ProductListing({ fixedCategory }: { fixedCategory?: CategorySlug
             id="sort"
             value={sort}
             onChange={(e) => update({ sort: e.target.value === "featured" ? null : e.target.value })}
-            className="h-11 w-52 max-sm:w-44"
+            wrapperClassName="min-w-0 flex-1 md:w-56 md:flex-none"
+            className="h-11"
           >
             {sortOptions.map((o) => (
               <option key={o.value} value={o.value}>
@@ -122,7 +123,7 @@ export function ProductListing({ fixedCategory }: { fixedCategory?: CategorySlug
         </div>
       </div>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr] xl:gap-14">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-14">
         <aside className="hidden lg:block" aria-label="Product filters">
           <div className="sticky top-[calc(var(--header-height)+1.5rem)]">{filters}</div>
         </aside>
@@ -229,11 +230,11 @@ function SearchBox({ initial, onSearch }: { initial: string; onSearch: (q: strin
           if (e.target.value === "") onSearch("");
         }}
         placeholder="Search the collection…"
-        className="h-11 w-full rounded-sm border border-line bg-ivory pr-24 pl-10 text-sm outline-none focus:border-cocoa"
+        className="h-11 w-full rounded-full border border-line bg-ivory pr-24 pl-10 text-sm outline-none focus:border-cocoa"
       />
       <button
         type="submit"
-        className="absolute top-1 right-1 bottom-1 bg-cocoa px-4 text-xs font-medium tracking-wide text-ivory transition hover:bg-cocoa-dark"
+        className="absolute top-1 right-1 bottom-1 rounded-full bg-cocoa px-4 text-xs font-medium tracking-wide text-ivory transition hover:bg-cocoa-dark"
       >
         Search
       </button>
@@ -338,7 +339,7 @@ function CheckRow({
       />
       <span
         className={cn(
-          "grid size-[1.05rem] place-items-center rounded-[3px] border transition peer-focus-visible:ring-2 peer-focus-visible:ring-cocoa/40",
+          "grid size-[1.05rem] place-items-center rounded-[5px] border transition peer-focus-visible:ring-2 peer-focus-visible:ring-cocoa/40",
           checked ? "border-cocoa bg-cocoa" : "border-muted/50 bg-ivory",
         )}
         aria-hidden

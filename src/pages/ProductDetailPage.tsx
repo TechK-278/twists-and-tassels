@@ -89,7 +89,7 @@ function ProductDetail({ product }: { product: Product }) {
         />
       </div>
 
-      <section className="container-page grid gap-10 py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-12">
+      <section className="container-page grid grid-cols-1 gap-10 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:py-12">
         {/* Gallery */}
         <div className="flex flex-col-reverse gap-4 sm:flex-row lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start">
           {images.length > 1 && (
@@ -103,7 +103,7 @@ function ProductDetail({ product }: { product: Product }) {
                   aria-label={`Show image ${i + 1} of ${images.length}`}
                   onClick={() => setActiveImage(i)}
                   className={cn(
-                    "w-16 shrink-0 ring-offset-2 ring-offset-cream transition sm:w-full",
+                    "w-16 shrink-0 overflow-hidden rounded-xl ring-offset-2 ring-offset-cream transition sm:w-full",
                     i === activeImage ? "ring-1 ring-cocoa" : "opacity-70 hover:opacity-100",
                   )}
                 >
@@ -119,7 +119,7 @@ function ProductDetail({ product }: { product: Product }) {
                   src={images[activeImage]}
                   alt={`${product.name}${images.length > 1 ? ` — image ${activeImage + 1}` : ""}`}
                   priority
-                  className="aspect-[4/5] w-full"
+                  className="aspect-[4/5] w-full rounded-3xl"
                 />
               </motion.div>
             </AnimatePresence>
@@ -180,22 +180,22 @@ function ProductDetail({ product }: { product: Product }) {
             <Button
               variant="secondary"
               size="icon"
-              className="size-12 rounded-sm"
+              className="size-12"
               onClick={() => toggleWishlist(product)}
               aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
               aria-pressed={wished}
             >
-              <Heart className={cn(wished && "fill-current")} />
+              <Heart key={String(wished)} className={cn(wished && "animate-[pop_.45s_ease-out] fill-current")} />
             </Button>
           </div>
           <Button variant="soft" size="lg" className="mt-3 w-full" onClick={handleBuyNow} disabled={unavailable}>
             Buy Now
           </Button>
-          <button type="button" onClick={share} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cocoa">
+          <button type="button" onClick={share} className="mt-2 inline-flex items-center gap-2 py-2 text-sm text-muted hover:text-cocoa">
             <Share2 className="size-4" aria-hidden /> Share this piece
           </button>
 
-          <ul className="mt-8 grid grid-cols-3 gap-3 border-y border-line py-5 text-center text-xs text-muted">
+          <ul className="mt-8 grid grid-cols-3 gap-3 rounded-2xl bg-ivory px-2 py-5 text-center text-xs text-muted">
             <li className="flex flex-col items-center gap-2">
               <HandHeart className="size-5 text-cocoa" strokeWidth={1.5} aria-hidden /> Handmade by Hetvi
             </li>
@@ -258,7 +258,7 @@ function ProductDetail({ product }: { product: Product }) {
       <section className="section border-t border-line bg-ivory" aria-labelledby="related-heading">
         <div className="container-page">
           <SectionHeading eyebrow="You may also love" title={<span id="related-heading">Related Pieces</span>} />
-          {related.loading ? <ProductGridSkeleton count={4} /> : <ProductGrid products={related.data ?? []} />}
+          {related.loading ? <ProductGridSkeleton count={4} /> : <ProductGrid products={related.data ?? []} className="md:max-lg:[&>*:nth-child(n+4)]:hidden" />}
         </div>
       </section>
     </>
@@ -267,8 +267,8 @@ function ProductDetail({ product }: { product: Product }) {
 
 function DetailSkeleton() {
   return (
-    <div className="container-page grid animate-shimmer gap-10 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16" aria-busy="true" aria-label="Loading product">
-      <div className="aspect-[4/5] bg-blush-soft" />
+    <div className="container-page grid grid-cols-1 animate-shimmer gap-10 py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16" aria-busy="true" aria-label="Loading product">
+      <div className="aspect-[4/5] rounded-3xl bg-blush-soft" />
       <div className="space-y-4">
         <div className="h-3 w-24 bg-line" />
         <div className="h-9 w-3/4 bg-line" />

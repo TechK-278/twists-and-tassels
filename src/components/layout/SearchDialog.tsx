@@ -43,7 +43,7 @@ export function SearchDialog() {
             aria-label="Search products"
             className="h-16 flex-1 bg-transparent text-base outline-none placeholder:text-muted/70"
           />
-          <kbd className="hidden rounded-sm border border-line px-1.5 py-0.5 text-[0.65rem] text-muted sm:block">ESC</kbd>
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[0.65rem] text-muted sm:block">ESC</kbd>
         </form>
 
         <div className="max-h-[60dvh] overflow-y-auto p-5">
@@ -69,7 +69,7 @@ export function SearchDialog() {
                     key={c.slug}
                     type="button"
                     onClick={() => go(`/category/${c.slug}`)}
-                    className="rounded-sm px-2 py-2 text-left text-sm transition hover:bg-blush-soft"
+                    className="rounded-lg px-2 py-2 text-left text-sm transition hover:bg-blush-soft"
                   >
                     {c.displayName}
                   </button>
@@ -94,7 +94,7 @@ export function SearchDialog() {
                       onClick={() => go(`/product/${p.slug}`)}
                       className="flex w-full items-center gap-4 py-3 text-left transition hover:bg-cream"
                     >
-                      <ProductImage src={p.images[0]} alt={p.name} className="size-14 shrink-0" />
+                      <ProductImage src={p.images[0]} alt={p.name} className="size-14 shrink-0 rounded-lg" />
                       <span className="flex-1">
                         <span className="block font-serif">{p.name}</span>
                         <span className="text-sm text-muted">{formatPrice(p.price)}</span>
@@ -107,7 +107,7 @@ export function SearchDialog() {
               <button
                 type="button"
                 onClick={() => go(`/shop?q=${encodeURIComponent(term.trim())}`)}
-                className="mt-4 w-full border border-cocoa py-3 text-sm text-cocoa transition hover:bg-cocoa hover:text-ivory"
+                className="mt-4 w-full rounded-full border border-cocoa py-3 text-sm text-cocoa transition hover:bg-cocoa hover:text-ivory"
               >
                 See all results for “{term.trim()}”
               </button>

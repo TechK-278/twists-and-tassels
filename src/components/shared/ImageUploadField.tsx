@@ -54,15 +54,18 @@ export function ImageUploadField({ files, onChange, id = "reference-images" }: P
           setDragging(false);
           addFiles(e.dataTransfer.files);
         }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget || !(e.target as HTMLElement).closest("button,input")) inputRef.current?.click();
+        }}
         className={cn(
-          "flex flex-col items-center justify-center gap-2 border border-dashed bg-ivory px-4 py-8 text-center transition",
+          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-ivory px-4 py-8 text-center transition hover:border-cocoa/60",
           dragging ? "border-cocoa bg-blush-soft" : "border-line",
         )}
       >
         <ImagePlus className="size-7 text-cocoa" strokeWidth={1.4} aria-hidden />
         <p className="text-sm">
           Drag &amp; drop images here, or{" "}
-          <button type="button" onClick={() => inputRef.current?.click()} className="text-cocoa underline underline-offset-2">
+          <button type="button" onClick={() => inputRef.current?.click()} className="py-2 text-cocoa underline underline-offset-2">
             browse
           </button>
         </p>
@@ -90,7 +93,7 @@ export function ImageUploadField({ files, onChange, id = "reference-images" }: P
         <ul className="mt-3 flex flex-wrap gap-3" aria-label="Selected images">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="relative">
-              {previews[i] && <img src={previews[i]} alt={f.name} className="size-20 object-cover" />}
+              {previews[i] && <img src={previews[i]} alt={f.name} className="size-20 rounded-xl object-cover" />}
               <button
                 type="button"
                 onClick={() => onChange(files.filter((_, j) => j !== i))}

@@ -33,10 +33,10 @@ export default function AboutPage() {
 
       {/* About Hetvi */}
       <section className="section" aria-labelledby="hetvi-heading">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal className="relative mx-auto w-full max-w-md">
-            <ProductImage src="/images/products/flower-wreath-mirror-3.jpg" alt="Crochet flower wreath mirror" className="aspect-[4/5] rounded-t-full" />
-            <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-ivory px-6 py-3 font-accent text-xl whitespace-nowrap text-cocoa italic shadow-sm">
+            <ProductImage src="/images/products/flower-wreath-mirror-3.jpg" alt="Crochet flower wreath mirror" className="aspect-[4/5] rounded-t-full rounded-b-3xl" />
+            <p className="absolute -bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-ivory px-6 py-3 font-accent text-xl whitespace-nowrap text-cocoa italic shadow-sm">
               Crochet by Hetvi
             </p>
           </Reveal>
@@ -66,7 +66,7 @@ export default function AboutPage() {
       </section>
 
       {/* Story */}
-      <section className="section bg-blush-soft" aria-labelledby="name-heading">
+      <section className="section rounded-[2.5rem] bg-blush-soft mx-3 sm:mx-4 sm:rounded-[4rem]" aria-labelledby="name-heading">
         <div className="container-page max-w-3xl text-center">
           <Ornament className="mb-8" />
           <h2 id="name-heading" className="text-3xl sm:text-4xl">
@@ -83,7 +83,7 @@ export default function AboutPage() {
 
       {/* Philosophy */}
       <section className="section" aria-labelledby="philosophy-heading">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
+        <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
           <Reveal>
             <p className="eyebrow">Handmade philosophy</p>
             <h2 id="philosophy-heading" className="mt-2 text-3xl sm:text-4xl">
@@ -101,8 +101,8 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
-            <ProductImage src="/images/products/tulip-bouquet-3.jpg" alt="Crochet tulip bouquet" className="aspect-[3/4]" />
-            <ProductImage src="/images/products/pink-ganesha-1.jpg" alt="Crochet Ganesha idol" className="mt-12 aspect-[3/4]" />
+            <ProductImage src="/images/products/tulip-bouquet-3.jpg" alt="Crochet tulip bouquet" className="aspect-[3/4] rounded-t-full rounded-b-3xl" />
+            <ProductImage src="/images/products/pink-ganesha-1.jpg" alt="Crochet Ganesha idol" className="mt-12 aspect-[3/4] rounded-3xl" />
           </Reveal>
         </div>
       </section>
@@ -111,11 +111,11 @@ export default function AboutPage() {
       <section className="section bg-ivory" aria-labelledby="process-heading">
         <div className="container-page">
           <SectionHeading eyebrow="Creative process" title={<span id="process-heading">How Each Piece Comes to Life</span>} />
-          <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {process.map((p, i) => (
               <Reveal key={p.title} delay={i * 0.06}>
                 <li>
-                  <ProductImage src={p.image} alt={p.title} className="aspect-[4/5]" />
+                  <ProductImage src={p.image} alt={p.title} className="aspect-[4/5] rounded-3xl" />
                   <p className="mt-5 font-accent text-lg text-cocoa italic">Step {i + 1}</p>
                   <h3 className="text-xl">{p.title}</h3>
                   <p className="mt-2 text-sm text-muted">{p.text}</p>
@@ -130,9 +130,9 @@ export default function AboutPage() {
       <section className="section" aria-labelledby="values-heading">
         <div className="container-page">
           <SectionHeading eyebrow="What we stand for" title={<span id="values-heading">Our Values</span>} />
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {values.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="border border-line bg-ivory p-7">
+              <li key={title} className="rounded-3xl border border-line bg-ivory p-7 transition duration-500 mouse:hover:-translate-y-1">
                 <Icon className="size-6 text-cocoa" strokeWidth={1.4} aria-hidden />
                 <h3 className="mt-5 text-lg">{title}</h3>
                 <p className="mt-2 text-sm text-muted">{text}</p>
@@ -142,7 +142,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-lavender-soft py-16 text-center">
+      <section className="rounded-t-[2.5rem] bg-lavender-soft py-16 text-center sm:rounded-t-[4rem]">
         <div className="container-page">
           <h2 className="text-3xl">Ready to find something special?</h2>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

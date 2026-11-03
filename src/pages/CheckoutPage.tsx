@@ -102,10 +102,10 @@ export default function CheckoutPage() {
           .
         </DemoNotice>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-12 lg:grid-cols-[1fr_400px]">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-12">
             <FormSection step={1} title="Customer details">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field id="fullName" label="Full name" required error={errors.fullName?.message} className="sm:col-span-2">
                   <Input autoComplete="name" {...register("fullName")} />
                 </Field>
@@ -119,7 +119,7 @@ export default function CheckoutPage() {
             </FormSection>
 
             <FormSection step={2} title="Delivery address">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field id="address" label="Address" required error={errors.address?.message} className="sm:col-span-2">
                   <Textarea autoComplete="street-address" rows={3} className="min-h-24" placeholder="House no., building, street, area, landmark" {...register("address")} />
                 </Field>
@@ -143,7 +143,7 @@ export default function CheckoutPage() {
                   <Textarea rows={2} className="min-h-20" placeholder="Gift message, delivery instructions…" {...register("notes")} />
                 </Field>
               </div>
-              <div className="mt-6 flex gap-3 bg-ivory p-4 text-sm text-muted">
+              <div className="mt-6 flex gap-3 rounded-2xl bg-ivory p-4 text-sm text-muted">
                 <Truck className="size-5 shrink-0 text-cocoa" aria-hidden />
                 <p>
                   <span className="font-medium text-ink">Delivery information: </span>
@@ -156,12 +156,12 @@ export default function CheckoutPage() {
             <FormSection step={3} title="Payment method">
               <fieldset>
                 <legend className="sr-only">Choose a payment method</legend>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {paymentOptions.map(({ value, label, desc, icon: Icon }) => (
                     <label
                       key={value}
                       className={cn(
-                        "relative flex cursor-pointer flex-col gap-2 border bg-ivory p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cocoa/40",
+                        "relative flex cursor-pointer flex-col gap-2 rounded-2xl border bg-ivory p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cocoa/40",
                         payment === value ? "border-cocoa" : "border-line hover:border-cocoa/50",
                       )}
                     >
@@ -187,7 +187,7 @@ export default function CheckoutPage() {
           </div>
 
           <aside className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start" aria-labelledby="checkout-summary">
-            <div className="border border-line bg-ivory p-6 sm:p-8">
+            <div className="rounded-3xl border border-line bg-ivory p-6 sm:p-8">
               <h2 id="checkout-summary" className="mb-6 text-2xl">
                 Order Summary
               </h2>
@@ -195,7 +195,7 @@ export default function CheckoutPage() {
                 {items.map((i) => (
                   <li key={i.lineId} className="flex gap-4">
                     <div className="relative w-16 shrink-0">
-                      <ProductImage src={i.image} alt={i.name} className="aspect-[4/5]" />
+                      <ProductImage src={i.image} alt={i.name} className="aspect-[4/5] rounded-lg" />
                       <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-cocoa text-[0.65rem] text-ivory">
                         {i.quantity}
                       </span>
@@ -263,7 +263,7 @@ function OrderConfirmation({ reference, name, email, items, total }: Confirmatio
             To buy these pieces, please message us on Instagram with your demo reference.
           </DemoNotice>
 
-          <div className="mt-10 border border-line bg-ivory p-6 text-left">
+          <div className="mt-10 rounded-3xl border border-line bg-ivory p-6 text-left">
             <ul className="divide-y divide-line">
               {items.map((i) => (
                 <li key={i.lineId} className="flex justify-between gap-4 py-3 text-sm">

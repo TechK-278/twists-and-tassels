@@ -16,7 +16,7 @@ export default function PolicyPage({ slug }: { slug: Policy["slug"] }) {
     <>
       <Seo title={policy.title} description={policy.description} />
       <PageHeader title={policy.title} description={policy.description} />
-      <div className="container-page grid gap-12 py-14 lg:grid-cols-[1fr_240px]">
+      <div className="container-page grid grid-cols-1 gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_240px]">
         <article className="prose-tt max-w-3xl">
           <DemoNotice className="mb-8">
             <strong className="font-medium">Editable placeholder policy.</strong> Text in [square brackets] needs a business

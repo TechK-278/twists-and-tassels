@@ -21,11 +21,11 @@ export function RouteError() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="h-11 rounded-sm bg-cocoa px-6 text-sm text-ivory hover:bg-cocoa-dark"
+            className="h-11 rounded-full bg-cocoa px-6 text-sm text-ivory hover:bg-cocoa-dark"
           >
             Reload page
           </button>
-          <a href="/" className="grid h-11 place-items-center rounded-sm border border-cocoa px-6 text-sm text-cocoa">
+          <a href="/" className="grid h-11 place-items-center rounded-full border border-cocoa px-6 text-sm text-cocoa">
             Go home
           </a>
         </div>

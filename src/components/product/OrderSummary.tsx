@@ -9,7 +9,7 @@ export function OrderTotals({ subtotal, shipping, total }: { subtotal: number; s
       <Row label="Subtotal" value={formatPrice(subtotal)} />
       <Row label="Shipping" value={shipping === 0 ? "Free" : formatPrice(shipping)} />
       {remaining > 0 && subtotal > 0 && (
-        <p className="bg-sage-soft px-3 py-2 text-xs text-ink">
+        <p className="rounded-lg bg-sage-soft px-3 py-2 text-xs text-ink">
           Add {formatPrice(remaining)} more for free shipping.
         </p>
       )}
