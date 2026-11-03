@@ -79,9 +79,6 @@ export default function CustomOrdersPage() {
             {steps.map(({ icon: Icon, title, text }, i) => (
               <Reveal key={title} delay={i * 0.06}>
                 <li className="relative text-center">
-                  <span className="mb-3 block font-accent text-4xl leading-none text-cocoa/60 lining-nums italic" aria-hidden>
-                    {i + 1}
-                  </span>
                   <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full border border-line bg-cream text-cocoa">
                     <Icon className="size-6" strokeWidth={1.4} aria-hidden />
                   </div>
