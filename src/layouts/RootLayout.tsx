@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLocation, useOutlet } from "react-router-dom";
 import { MotionConfig, motion } from "framer-motion";
 import { Toaster } from "sonner";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { MobileNav } from "@/components/layout/MobileNav";
@@ -27,7 +26,6 @@ export function RootLayout() {
       >
         Skip to content
       </a>
-      <AnnouncementBar />
       <Navbar />
       <main id="main" className="flex-1" tabIndex={-1}>
         <motion.div

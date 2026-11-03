@@ -20,7 +20,7 @@ Requires Node.js 20+.
 
 | What | File |
 | --- | --- |
-| Contact details (email, WhatsApp, phone, city), Instagram, announcement bar, shipping fee and free-shipping threshold | `src/data/site.ts` |
+| Contact details (email, WhatsApp, phone, city), Instagram, shipping fee and free-shipping threshold | `src/data/site.ts` |
 | Products (names, **prices**, descriptions, colours, photos, stock) | `src/data/products.ts` |
 | Categories (names, taglines, images) | `src/data/categories.ts` |
 | Workshops (dates, fees, seats, venue) | `src/data/workshops.ts` |
@@ -55,7 +55,7 @@ src/
 ├── assets/                 static assets imported by code
 ├── components/
 │   ├── ui/                 Button, form controls, Dialog/Sheet, Accordion (shadcn-style)
-│   ├── layout/             AnnouncementBar, Navbar, MobileNav, SearchDialog, Footer, Logo
+│   ├── layout/             Navbar, MobileNav, SearchDialog, Footer, Logo
 │   ├── home/               homepage sections
 │   ├── product/            ProductCard/Grid, ProductListing (filters), QuickView, OrderSummary
 │   └── shared/             ProductImage (fallback), ImageUploadField, Seo, headings, states

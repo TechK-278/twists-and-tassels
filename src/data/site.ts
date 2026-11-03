@@ -40,12 +40,6 @@ export const site = {
     estimatedDelivery: "5–8 business days across India",
     madeToOrderNote: "Made-to-order pieces need 7–14 days to crochet before dispatch",
   },
-
-  announcements: [
-    "Handmade with love, one stitch at a time",
-    "Customised gifts available — tell us your idea",
-    "New crochet workshops coming soon — register your interest",
-  ],
 } as const;
 
 export type Site = typeof site;
