@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daysFromToday, parseDMY } from "@/utils/date";
 
 /* Shared Zod schemas for every form on the site. */
 
@@ -36,15 +37,14 @@ export const customOrderSchema = z.object({
   preferredColor: z.string().trim().min(2, "Tell us your preferred colour(s)").max(80),
   occasion: z.string().min(1, "Please choose an occasion"),
   budget: z.string().min(1, "Please choose a budget range"),
+  /** DD/MM/YYYY */
   deliveryDate: z
     .string()
     .min(1, "Please choose a date")
+    .refine((v) => parseDMY(v) !== null, "Please enter a valid date as DD/MM/YYYY")
     .refine((v) => {
-      const d = new Date(v);
-      const min = new Date();
-      min.setHours(0, 0, 0, 0);
-      min.setDate(min.getDate() + 7);
-      return !Number.isNaN(d.getTime()) && d >= min;
+      const d = parseDMY(v);
+      return !d || d >= daysFromToday(7);
     }, "Please allow at least 7 days for handmade pieces"),
   details: z
     .string()
@@ -78,10 +78,3 @@ export const contactSchema = z.object({
   message: z.string().trim().min(10, "Please write a message of at least 10 characters").max(2000),
 });
 export type ContactForm = z.input<typeof contactSchema>;
-
-/** Minimum date string (yyyy-mm-dd) for date inputs, `days` from today. */
-export const minDateFromToday = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-};

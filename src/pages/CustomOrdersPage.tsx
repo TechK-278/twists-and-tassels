@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { CheckCircle2, MessageCircleHeart, Palette, PencilRuler, Sparkles, Truck } from "lucide-react";
@@ -9,7 +9,9 @@ import type { z } from "zod";
 import { customOrderService } from "@/services/customOrderService";
 import { budgetRanges, customProductTypes, occasions } from "@/data/options";
 import { site } from "@/data/site";
-import { customOrderSchema, minDateFromToday, type CustomOrderForm } from "@/utils/validation";
+import { customOrderSchema, type CustomOrderForm } from "@/utils/validation";
+import { daysFromToday } from "@/utils/date";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { ImageUploadField } from "@/components/shared/ImageUploadField";
@@ -38,12 +40,13 @@ export default function CustomOrdersPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<CustomOrderForm, unknown, Output>({
     resolver: zodResolver(customOrderSchema),
-    defaultValues: { productType: "", occasion: "", budget: "" },
+    defaultValues: { productType: "", occasion: "", budget: "", deliveryDate: "" },
     mode: "onTouched",
   });
 
@@ -179,16 +182,29 @@ export default function CustomOrdersPage() {
                       ))}
                     </Select>
                   </Field>
-                  <Field
-                    id="co-date"
-                    label="Required delivery date"
-                    required
-                    error={errors.deliveryDate?.message}
-                    hint="Please allow at least 7 days for handmade pieces"
-                    className="sm:col-span-2"
-                  >
-                    <Input type="date" min={minDateFromToday(7)} {...register("deliveryDate")} />
-                  </Field>
+                  <Controller
+                    control={control}
+                    name="deliveryDate"
+                    render={({ field }) => (
+                      <Field
+                        id="co-date"
+                        label="Required delivery date"
+                        required
+                        error={errors.deliveryDate?.message}
+                        hint="Format DD/MM/YYYY · please allow at least 7 days for handmade pieces"
+                        className="sm:col-span-2"
+                      >
+                        <DateField
+                          name={field.name}
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                          min={daysFromToday(7)}
+                        />
+                      </Field>
+                    )}
+                  />
                   <Field
                     id="co-details"
                     label="Customisation details"

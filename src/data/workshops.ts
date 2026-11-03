@@ -65,7 +65,7 @@ export const workshops: Workshop[] = [
     summary:
       "Our handbag workshop where participants learned the basics and crocheted a stylish bag to take home.",
     level: "Beginner",
-    date: "13 September 2026",
+    date: "13/09/2026",
     time: "As announced on Instagram",
     duration: "Workshop session",
     location: "Surat",
