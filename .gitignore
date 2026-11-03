@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+.vercel
+.env*
+
+# Original Instagram downloads (kept locally, not needed by the site)
+reference/original-instagram-images/
