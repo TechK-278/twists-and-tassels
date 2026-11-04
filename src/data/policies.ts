@@ -96,14 +96,14 @@ export const policies: Record<Policy["slug"], Policy> = {
     lastUpdated: "[Add date]",
     sections: [
       {
-        heading: "Current demo website",
+        heading: "Where your information is stored",
         paragraphs: [
-          "This version of the website does not send your information to any server. Your cart, wishlist and any forms you submit are stored only in your own browser's local storage on your device. You can clear them at any time by clearing your browser data.",
+          "Orders and form submissions are stored securely in our database, which only the store owner can access. Your cart and wishlist are saved in your own browser.",
         ],
       },
       {
         heading: "Information we will collect",
-        paragraphs: ["When online ordering is enabled, we will collect only what is needed to fulfil your order:"],
+        paragraphs: ["We collect only what is needed to fulfil your order:"],
         bullets: [
           "Name, email address and phone number",
           "Shipping address",
@@ -140,7 +140,7 @@ export const policies: Record<Policy["slug"], Policy> = {
       {
         heading: "About this website",
         paragraphs: [
-          "This website is operated by Twists & Tassels (Crochet By Hetvi). The current version is a preview: checkout, registrations and forms are demonstrations and do not create real orders or payments.",
+          "This website is operated by Twists & Tassels (Crochet By Hetvi). Orders placed here are confirmed by us before they are made and shipped.",
         ],
       },
       {

@@ -1,4 +1,4 @@
-import type { Product, ProductColor } from "@/types";
+import type { Product, ProductColor } from "../types/index.js";
 
 /* ------------------------------------------------------------------
    PRODUCT CATALOGUE (mock data)

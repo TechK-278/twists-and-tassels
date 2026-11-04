@@ -112,9 +112,9 @@ export const faqGroups: FaqGroup[] = [
         answer: "We currently plan to ship across India. [Placeholder — confirm your shipping regions.]",
       },
       {
-        question: "Is online payment available on this website?",
+        question: "How do I pay?",
         answer:
-          "Online checkout is being prepared. For now, the checkout on this website is a demo and no payment is collected. Please DM us on Instagram to place a real order.",
+          "Choose Cash on Delivery, or UPI after confirmation at checkout. We contact you to confirm every order before it's made — no payment is taken online.",
       },
       {
         question: "Can I return or exchange a product?",

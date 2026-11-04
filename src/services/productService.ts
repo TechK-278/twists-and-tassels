@@ -1,6 +1,5 @@
-import { products } from "@/data/products";
 import type { Product, ProductQuery } from "@/types";
-import { http, IS_MOCK, mockDelay } from "./client";
+import { catalog } from "./catalog";
 
 const normalize = (s: string) => s.toLowerCase().trim();
 
@@ -45,51 +44,34 @@ export function filterProducts(list: Product[], q: ProductQuery = {}): Product[]
   return result;
 }
 
-const toParams = (q: ProductQuery = {}) =>
-  new URLSearchParams(
-    Object.entries(q)
-      .filter(([, v]) => v != null && v !== "")
-      .map(([k, v]) => [k, Array.isArray(v) ? v.join(",") : String(v)]),
-  ).toString();
-
+/* Products come from the catalogue loaded at startup (see catalog.ts), so lookups are instant.
+   Methods stay async so pages keep their loading/error handling. */
 export const productService = {
   async list(query?: ProductQuery): Promise<Product[]> {
-    if (!IS_MOCK) return http<Product[]>(`/products?${toParams(query)}`);
-    await mockDelay();
-    return filterProducts(products, query);
+    return filterProducts(catalog.products, query);
   },
 
   /** Accepts either the product id or its slug. */
   async get(idOrSlug: string): Promise<Product | null> {
-    if (!IS_MOCK) return http<Product>(`/products/${idOrSlug}`);
-    await mockDelay(250);
-    return products.find((p) => p.id === idOrSlug || p.slug === idOrSlug) ?? null;
+    return catalog.products.find((p) => p.id === idOrSlug || p.slug === idOrSlug) ?? null;
   },
 
   async bestSellers(limit = 8): Promise<Product[]> {
-    const list = await productService.list({ bestSeller: true });
-    return list.slice(0, limit);
+    return filterProducts(catalog.products, { bestSeller: true }).slice(0, limit);
   },
 
   async related(product: Product, limit = 4): Promise<Product[]> {
-    if (!IS_MOCK) return http<Product[]>(`/products/${product.id}/related?limit=${limit}`);
-    await mockDelay(200);
-    const same = products.filter((p) => p.category === product.category && p.id !== product.id);
-    const others = products.filter((p) => p.category !== product.category && p.featured);
+    const same = catalog.products.filter((p) => p.category === product.category && p.id !== product.id);
+    const others = catalog.products.filter((p) => p.category !== product.category && p.featured);
     return [...same, ...others].slice(0, limit);
   },
 
-  /** Instant (synchronous) search used by the header search dialog. */
+  /** Instant search used by the header search dialog. */
   searchSync(term: string, limit = 6): Product[] {
-    return term.trim() ? filterProducts(products, { search: term }).slice(0, limit) : [];
-  },
-
-  priceBounds() {
-    const prices = products.map((p) => p.price);
-    return { min: Math.min(...prices), max: Math.max(...prices) };
+    return term.trim() ? filterProducts(catalog.products, { search: term }).slice(0, limit) : [];
   },
 
   getManySync(ids: string[]): Product[] {
-    return ids.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => !!p);
+    return ids.map((id) => catalog.products.find((p) => p.id === id)).filter((p): p is Product => !!p);
   },
 };

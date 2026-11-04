@@ -3,20 +3,19 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Banknote, CheckCircle2, CreditCard, Lock, ShoppingBag, Smartphone, Truck } from "lucide-react";
+import { Banknote, CheckCircle2, Info, ShoppingBag, Smartphone, Truck } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
-import type { CartItem } from "@/types";
 import { useCartStore } from "@/store/cartStore";
 import { cartService } from "@/services/cartService";
-import { orderService } from "@/services/orderService";
+import { orderService, type PlacedOrder } from "@/services/orderService";
 import { indianStates } from "@/data/options";
-import { site } from "@/data/site";
+import { site, whatsappLink } from "@/data/site";
 import { checkoutSchema, type CheckoutForm } from "@/utils/validation";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { ProductImage } from "@/components/shared/ProductImage";
-import { DemoNotice, EmptyState, InstagramIcon, PageHeader, Seo } from "@/components/shared/Primitives";
+import { EmptyState, InstagramIcon, PageHeader, Seo, WhatsAppIcon } from "@/components/shared/Primitives";
 import { OrderTotals } from "@/components/product/OrderSummary";
 import { cn } from "@/utils/cn";
 import { formatPrice } from "@/utils/format";
@@ -24,17 +23,16 @@ import { formatPrice } from "@/utils/format";
 type CheckoutOutput = z.output<typeof checkoutSchema>;
 
 const paymentOptions = [
-  { value: "upi", label: "UPI", desc: "Google Pay, PhonePe, Paytm", icon: Smartphone },
-  { value: "card", label: "Credit / Debit Card", desc: "Visa, Mastercard, RuPay", icon: CreditCard },
-  { value: "cod", label: "Cash on Delivery", desc: "Pay when it arrives", icon: Banknote },
+  { value: "cod", label: "Cash on Delivery", desc: "Pay in cash when your order arrives", icon: Banknote },
+  { value: "upi", label: "UPI after confirmation", desc: "We'll share UPI details once we confirm your order", icon: Smartphone },
 ] as const;
 
 interface Confirmation {
-  reference: string;
+  order: PlacedOrder;
   name: string;
   email: string;
-  items: CartItem[];
-  total: number;
+  phone: string;
+  paymentMethod: "cod" | "upi";
 }
 
 export default function CheckoutPage() {
@@ -50,19 +48,19 @@ export default function CheckoutPage() {
     formState: { errors, isSubmitting },
   } = useForm<CheckoutForm, unknown, CheckoutOutput>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { state: "", paymentMethod: "upi" },
+    defaultValues: { state: "", paymentMethod: "cod" },
     mode: "onTouched",
   });
   const payment = watch("paymentMethod");
 
   const onSubmit = async (values: CheckoutOutput) => {
     try {
-      const result = await orderService.placeDemoOrder({ ...values, items, ...totals });
-      setConfirmation({ reference: result.reference, name: values.fullName, email: values.email, items, total: totals.total });
+      const order = await orderService.placeOrder({ ...values, items });
+      setConfirmation({ order, name: values.fullName, email: values.email, phone: values.phone, paymentMethod: values.paymentMethod });
       clear();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      toast.error("Something went wrong. Please try again.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     }
   };
 
@@ -93,15 +91,6 @@ export default function CheckoutPage() {
       <PageHeader title="Checkout" crumbs={[{ label: "Bag", to: "/cart" }]} />
 
       <div className="container-page py-10 sm:py-12">
-        <DemoNotice className="mb-10">
-          <strong className="font-medium">Demo checkout.</strong> This is a preview of the checkout experience. No payment
-          will be collected and no real order will be created. To order now, please{" "}
-          <a href={site.instagram.url} target="_blank" rel="noreferrer" className="text-cocoa underline">
-            DM us on Instagram
-          </a>
-          .
-        </DemoNotice>
-
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-12">
             <FormSection step={1} title="Customer details">
@@ -148,7 +137,7 @@ export default function CheckoutPage() {
                 <p>
                   <span className="font-medium text-ink">Delivery information: </span>
                   {site.shipping.estimatedDispatch}; {site.shipping.madeToOrderNote.toLowerCase()}. Delivery takes{" "}
-                  {site.shipping.estimatedDelivery}. <span className="italic">(Placeholder timelines.)</span>
+                  {site.shipping.estimatedDelivery}.
                 </p>
               </div>
             </FormSection>
@@ -156,7 +145,7 @@ export default function CheckoutPage() {
             <FormSection step={3} title="Payment method">
               <fieldset>
                 <legend className="sr-only">Choose a payment method</legend>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {paymentOptions.map(({ value, label, desc, icon: Icon }) => (
                     <label
                       key={value}
@@ -180,8 +169,8 @@ export default function CheckoutPage() {
                 )}
               </fieldset>
               <p className="mt-4 flex items-center gap-2 text-xs text-muted">
-                <Lock className="size-3.5" aria-hidden /> Payment selection is for preview only — no payment details are requested or
-                processed.
+                <Info className="size-3.5 shrink-0" aria-hidden /> No payment is taken online. We'll contact you to confirm your
+                order before it's made and shipped.
               </p>
             </FormSection>
           </div>
@@ -212,9 +201,9 @@ export default function CheckoutPage() {
                 <OrderTotals {...totals} />
               </div>
               <Button type="submit" size="lg" className="mt-6 w-full" loading={isSubmitting}>
-                {isSubmitting ? "Placing demo order…" : "Place Demo Order"}
+                {isSubmitting ? "Placing your order…" : "Place Order"}
               </Button>
-              <p className="mt-3 text-center text-xs text-muted">No payment will be taken.</p>
+              <p className="mt-3 text-center text-xs text-muted">Final prices are confirmed when you place your order.</p>
               <Button asChild variant="link" className="mt-2 w-full">
                 <Link to="/cart">Back to bag</Link>
               </Button>
@@ -238,10 +227,11 @@ function FormSection({ step, title, children }: { step: number; title: string; c
   );
 }
 
-function OrderConfirmation({ reference, name, email, items, total }: Confirmation) {
+function OrderConfirmation({ order, name, email, phone, paymentMethod }: Confirmation) {
+  const wa = whatsappLink(`Hi! I just placed order ${order.reference} on Twists & Tassels.`);
   return (
     <>
-      <Seo title="Demo Order Confirmed" />
+      <Seo title="Order Placed" />
       <section className="container-page py-16 sm:py-24">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -253,41 +243,58 @@ function OrderConfirmation({ reference, name, email, items, total }: Confirmatio
             <CheckCircle2 className="size-9" strokeWidth={1.4} aria-hidden />
           </div>
           <p className="eyebrow mt-8">Thank you, {name.split(" ")[0]}!</p>
-          <h1 className="mt-2 text-3xl sm:text-4xl">Your demo order is confirmed</h1>
+          <h1 className="mt-2 text-3xl sm:text-4xl">Your order has been placed</h1>
           <p className="mt-4 text-muted">
-            Demo reference <strong className="font-medium text-ink">{reference}</strong>. In the live store, a confirmation would be
-            sent to <span className="text-ink">{email}</span>.
+            Order number <strong className="font-medium text-ink">{order.reference}</strong>. We'll contact you at{" "}
+            <span className="text-ink">{phone}</span> or <span className="text-ink">{email}</span> to confirm the details
+            {paymentMethod === "upi" ? " and share UPI payment details" : ""}.
           </p>
-          <DemoNotice className="mt-8 text-left">
-            This was a simulated order: <strong className="font-medium">no payment was taken and no real order was placed.</strong>{" "}
-            To buy these pieces, please message us on Instagram with your demo reference.
-          </DemoNotice>
+          <p className="mt-2 text-sm text-muted">
+            Payment: {paymentMethod === "cod" ? "Cash on Delivery" : "UPI after confirmation"}. Please keep your order number handy.
+          </p>
 
           <div className="mt-10 rounded-3xl border border-line bg-ivory p-6 text-left">
             <ul className="divide-y divide-line">
-              {items.map((i) => (
-                <li key={i.lineId} className="flex justify-between gap-4 py-3 text-sm">
+              {order.items.map((i, idx) => (
+                <li key={`${i.productId}-${idx}`} className="flex justify-between gap-4 py-3 text-sm">
                   <span>
                     {i.name} <span className="text-muted">× {i.quantity}</span>
+                    {i.color && <span className="block text-xs text-muted">{i.color}</span>}
                   </span>
                   <span>{formatPrice(i.price * i.quantity)}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex justify-between border-t border-line pt-3 font-medium">
-              <span>Total</span>
-              <span>{formatPrice(total)}</span>
+            <div className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
+              <div className="flex justify-between text-muted">
+                <span>Subtotal</span>
+                <span>{formatPrice(order.subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-muted">
+                <span>Shipping</span>
+                <span>{order.shipping === 0 ? "Free" : formatPrice(order.shipping)}</span>
+              </div>
+              <div className="flex justify-between pt-1 font-medium">
+                <span>Total</span>
+                <span>{formatPrice(order.total)}</span>
+              </div>
             </div>
           </div>
 
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <a href={site.instagram.url} target="_blank" rel="noreferrer">
-                <InstagramIcon /> Order via Instagram
-              </a>
+              <Link to="/shop">Continue shopping</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link to="/shop">Continue shopping</Link>
+              {wa ? (
+                <a href={wa} target="_blank" rel="noreferrer">
+                  <WhatsAppIcon /> Message us on WhatsApp
+                </a>
+              ) : (
+                <a href={site.instagram.url} target="_blank" rel="noreferrer">
+                  <InstagramIcon /> Message us on Instagram
+                </a>
+              )}
             </Button>
           </div>
         </motion.div>

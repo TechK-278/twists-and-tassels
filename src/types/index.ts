@@ -131,7 +131,7 @@ export interface CheckoutPayload {
   state: string;
   pincode: string;
   notes?: string;
-  paymentMethod: "upi" | "card" | "cod";
+  paymentMethod: "cod" | "upi";
   items: CartItem[];
   subtotal: number;
   shipping: number;
@@ -148,7 +148,7 @@ export interface CustomOrderPayload {
   budget: string;
   deliveryDate: string;
   details: string;
-  /** File names only in demo mode — real upload happens once a backend exists. */
+  /** Public URLs of uploaded reference photos. */
   referenceImages: string[];
 }
 

@@ -12,7 +12,7 @@ interface Props {
   id?: string;
 }
 
-/** Reference-image picker with previews and client-side checks. Files stay in the browser in demo mode. */
+/** Reference-image picker with previews and client-side checks. Files upload when the form is submitted. */
 export function ImageUploadField({ files, onChange, id = "reference-images" }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
@@ -106,7 +106,6 @@ export function ImageUploadField({ files, onChange, id = "reference-images" }: P
           ))}
         </ul>
       )}
-      <p className="mt-2 text-xs text-muted">Demo mode: images are previewed in your browser only and are not uploaded.</p>
     </div>
   );
 }

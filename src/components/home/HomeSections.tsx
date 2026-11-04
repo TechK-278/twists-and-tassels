@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, Gift, HandHeart, Heart, MapPin, Palette, Pack
 import { categories } from "@/data/categories";
 import { instagramGallery, testimonials } from "@/data/content";
 import { site } from "@/data/site";
-import { workshops } from "@/data/workshops";
+import { catalog } from "@/services/catalog";
 import { productService } from "@/services/productService";
 import { contactService } from "@/services/contactService";
 import { useAsync } from "@/hooks/useAsync";
@@ -213,8 +213,8 @@ export function CustomOrderBanner() {
 
 /* ----------------------------------- Workshop promo ----------------------------------- */
 export function WorkshopPromo() {
-  const upcoming = workshops.find((w) => w.status === "upcoming");
-  const past = workshops.find((w) => w.status === "past");
+  const upcoming = catalog.workshops.find((w) => w.status === "upcoming");
+  const past = catalog.workshops.find((w) => w.status === "past");
   return (
     <section className="section rounded-[2.5rem] bg-sage-soft mx-3 sm:mx-4 sm:rounded-[4rem]" aria-labelledby="ws-heading">
       <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
@@ -358,7 +358,7 @@ export function Newsletter() {
     try {
       await contactService.subscribe(parsed.data);
       setDone(true);
-      toast.success("You're on the list!", { description: "Demo mode: your email was saved only in this browser." });
+      toast.success("You're on the list!");
     } catch {
       toast.error("Couldn't subscribe right now. Please try again.");
     } finally {

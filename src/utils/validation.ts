@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { daysFromToday, parseDMY } from "@/utils/date";
+// Relative ".js" import so the API (Node) can share this file with the browser.
+import { daysFromToday, parseDMY } from "./date.js";
 
 /* Shared Zod schemas for every form on the site. */
 
@@ -25,7 +26,7 @@ export const checkoutSchema = z.object({
     .trim()
     .regex(/^[1-9]\d{5}$/, "Please enter a valid 6-digit pincode"),
   notes: z.string().max(300, "Please keep notes under 300 characters").optional(),
-  paymentMethod: z.enum(["upi", "card", "cod"], { message: "Please choose a payment method" }),
+  paymentMethod: z.enum(["cod", "upi"], { message: "Please choose a payment method" }),
 });
 export type CheckoutForm = z.input<typeof checkoutSchema>;
 
@@ -78,3 +79,5 @@ export const contactSchema = z.object({
   message: z.string().trim().min(10, "Please write a message of at least 10 characters").max(2000),
 });
 export type ContactForm = z.input<typeof contactSchema>;
+
+export const newsletterSchema = z.object({ email });

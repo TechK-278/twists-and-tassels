@@ -14,7 +14,7 @@ import { contactSchema, type ContactForm } from "@/utils/validation";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { DemoNotice, InstagramIcon, PageHeader, SectionHeading, Seo, WhatsAppIcon } from "@/components/shared/Primitives";
+import { InstagramIcon, PageHeader, SectionHeading, Seo, WhatsAppIcon } from "@/components/shared/Primitives";
 
 type Output = z.output<typeof contactSchema>;
 
@@ -39,8 +39,8 @@ export default function ContactPage() {
       const res = await contactService.send({ ...values, phone: values.phone || undefined });
       setReference(res.reference);
       reset();
-    } catch {
-      toast.error("Your message couldn't be sent. Please try again.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Your message couldn't be sent. Please try again.");
     }
   };
 
@@ -99,11 +99,8 @@ export default function ContactPage() {
                 </div>
                 <h2 className="mt-6 text-3xl">Message sent!</h2>
                 <p className="mt-3 text-muted">
-                  Thank you for reaching out. Demo reference <strong className="font-medium text-ink">{reference}</strong>.
+                  Thank you for reaching out — we'll reply soon. Reference <strong className="font-medium text-ink">{reference}</strong>.
                 </p>
-                <DemoNotice className="mt-6 text-left">
-                  Demo mode: your message was saved in this browser only. Please DM us on Instagram for a reply.
-                </DemoNotice>
                 <Button className="mt-8" variant="secondary" onClick={() => setReference(null)}>
                   Send another message
                 </Button>

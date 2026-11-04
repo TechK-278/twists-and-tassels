@@ -18,7 +18,13 @@
     <meta name="description" content="Handcrafted crochet flowers, bouquets, idols, handbags, rakhis and personalised gifts by Twists & Tassels." />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the catalogue loads; replaced by React. -->
+      <div style="min-height:100vh;display:grid;place-items:center;background:#f8f3ec">
+        <div style="width:40px;height:40px;border-radius:50%;border:2px solid #ebcfcb;border-top-color:#795c50;animation:tt-spin 0.8s linear infinite"></div>
+      </div>
+      <style>@keyframes tt-spin{to{transform:rotate(360deg)}}</style>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

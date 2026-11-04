@@ -1,16 +1,21 @@
-import type { CheckoutPayload, ServiceResult } from "@/types";
-import { http, IS_MOCK, mockDelay, mockResult } from "./client";
-import { storage, STORAGE_KEYS } from "@/utils/storage";
+import type { CartItem, CheckoutPayload } from "@/types";
+import { post } from "./client";
 
-/* DEMO ONLY: no payment is processed and no real order is created.
-   A future backend should create the order, hand off to a payment
-   gateway (e.g. Razorpay) and confirm payment via webhook. */
+export interface PlacedOrder {
+  reference: string;
+  items: (Pick<CartItem, "productId" | "slug" | "name" | "image" | "price" | "quantity" | "color" | "customization">)[];
+  subtotal: number;
+  shipping: number;
+  total: number;
+}
+
+type OrderInput = Omit<CheckoutPayload, "items" | "subtotal" | "shipping" | "total"> & { items: CartItem[] };
+
+/* The server re-prices every line from the database; the browser only sends product ids and quantities. */
 export const orderService = {
-  async placeDemoOrder(payload: CheckoutPayload): Promise<ServiceResult> {
-    if (!IS_MOCK) return http<ServiceResult>("/orders", { method: "POST", body: JSON.stringify(payload) });
-    await mockDelay(900);
-    const result = mockResult("DEMO");
-    storage.push(STORAGE_KEYS.demoOrders, { ...result, ...payload });
-    return result;
-  },
+  placeOrder: ({ items, ...customer }: OrderInput) =>
+    post<PlacedOrder>("/orders", {
+      ...customer,
+      items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color, customization: i.customization })),
+    }),
 };

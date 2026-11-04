@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ProductImage } from "@/components/shared/ProductImage";
-import { DemoNotice, PageHeader, Reveal, SectionHeading, Seo } from "@/components/shared/Primitives";
+import { PageHeader, Reveal, SectionHeading, Seo } from "@/components/shared/Primitives";
 import { formatPrice } from "@/utils/format";
 
 type Output = z.output<typeof workshopRegistrationSchema>;
@@ -265,8 +265,8 @@ function RegistrationForm({ workshops, selected, onSelect }: { workshops: Worksh
       setReference(res.reference);
       reset();
       onSelect("");
-    } catch {
-      toast.error("Registration failed. Please try again.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Registration failed. Please try again.");
     }
   };
 
@@ -278,16 +278,9 @@ function RegistrationForm({ workshops, selected, onSelect }: { workshops: Worksh
         </div>
         <h3 className="mt-6 text-2xl">You're on the list!</h3>
         <p className="mt-3 text-muted">
-          Demo reference <strong className="font-medium text-ink">{reference}</strong>. We'll be in touch when the workshop details are
+          Reference <strong className="font-medium text-ink">{reference}</strong>. We'll be in touch when the workshop details are
           confirmed.
         </p>
-        <DemoNotice className="mt-6 text-left">
-          Demo mode: this registration was saved in your browser only. For now, please also DM{" "}
-          <a href={site.instagram.url} target="_blank" rel="noreferrer" className="text-cocoa underline">
-            {site.instagram.handle}
-          </a>{" "}
-          to confirm your interest.
-        </DemoNotice>
         <Button className="mt-8" variant="secondary" onClick={() => setReference(null)}>
           Register someone else
         </Button>

@@ -18,6 +18,14 @@ const ContactPage = lazy(() => import("@/pages/ContactPage"));
 const FaqPage = lazy(() => import("@/pages/FaqPage"));
 const PolicyPage = lazy(() => import("@/pages/PolicyPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+const AdminApp = lazy(() => import("@/pages/admin/AdminApp"));
+const OrdersPanel = lazy(() => import("@/pages/admin/OrdersPanel"));
+const ProductsPanel = lazy(() => import("@/pages/admin/ProductsPanel"));
+const ProductEditor = lazy(() => import("@/pages/admin/ProductsPanel").then((m) => ({ default: m.ProductEditor })));
+const WorkshopsPanel = lazy(() => import("@/pages/admin/WorkshopsPanel"));
+const WorkshopEditor = lazy(() => import("@/pages/admin/WorkshopsPanel").then((m) => ({ default: m.WorkshopEditor })));
+const InboxPanel = lazy(() => import("@/pages/admin/InboxPanel"));
+const SettingsPanel = lazy(() => import("@/pages/admin/SettingsPanel"));
 
 function PageLoader() {
   return (
@@ -30,6 +38,20 @@ function PageLoader() {
 const page = (el: ReactNode) => <Suspense fallback={<PageLoader />}>{el}</Suspense>;
 
 const router = createBrowserRouter([
+  {
+    path: "/admin",
+    element: page(<AdminApp />),
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <OrdersPanel /> },
+      { path: "products", element: <ProductsPanel /> },
+      { path: "products/:id", element: <ProductEditor /> },
+      { path: "workshops", element: <WorkshopsPanel /> },
+      { path: "workshops/:id", element: <WorkshopEditor /> },
+      { path: "inbox/:type", element: <InboxPanel /> },
+      { path: "settings", element: <SettingsPanel /> },
+    ],
+  },
   {
     element: <RootLayout />,
     errorElement: <RouteError />,

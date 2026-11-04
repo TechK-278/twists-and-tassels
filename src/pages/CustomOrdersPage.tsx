@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import type { z } from "zod";
 import { customOrderService } from "@/services/customOrderService";
 import { budgetRanges, customProductTypes, occasions } from "@/data/options";
-import { site } from "@/data/site";
 import { customOrderSchema, type CustomOrderForm } from "@/utils/validation";
 import { daysFromToday } from "@/utils/date";
 import { DateField } from "@/components/ui/date-field";
@@ -16,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { ImageUploadField } from "@/components/shared/ImageUploadField";
 import { ProductImage } from "@/components/shared/ProductImage";
-import { DemoNotice, PageHeader, Reveal, SectionHeading, Seo } from "@/components/shared/Primitives";
+import { PageHeader, Reveal, SectionHeading, Seo } from "@/components/shared/Primitives";
 
 type Output = z.output<typeof customOrderSchema>;
 
@@ -52,13 +51,13 @@ export default function CustomOrdersPage() {
 
   const onSubmit = async (values: Output) => {
     try {
-      const result = await customOrderService.submit({ ...values, referenceImages: files.map((f) => f.name) }, files);
+      const result = await customOrderService.submit(values, files);
       setReference(result.reference);
       reset();
       setFiles([]);
       document.getElementById("request-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch {
-      toast.error("We couldn't send your request. Please try again.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "We couldn't send your request. Please try again.");
     }
   };
 
@@ -120,17 +119,10 @@ export default function CustomOrdersPage() {
                 </div>
                 <h2 className="mt-6 text-3xl">Request received!</h2>
                 <p className="mt-3 text-muted">
-                  Thank you for sharing your idea. Your demo reference is{" "}
+                  Thank you for sharing your idea. Your reference is{" "}
                   <strong className="font-medium text-ink">{reference}</strong>.
                 </p>
-                <DemoNotice className="mt-6 text-left">
-                  Demo mode: your request was saved in this browser only. To make sure we see it, please also send your idea to
-                  us on{" "}
-                  <a href={site.instagram.url} target="_blank" rel="noreferrer" className="text-cocoa underline">
-                    Instagram {site.instagram.handle}
-                  </a>
-                  .
-                </DemoNotice>
+                <p className="mt-3 text-sm text-muted">We'll get back to you within 24–48 hours to discuss the design, price and timeline.</p>
                 <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                   <Button onClick={() => setReference(null)}>Submit another request</Button>
                   <Button asChild variant="secondary">

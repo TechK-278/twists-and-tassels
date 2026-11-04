@@ -1,4 +1,4 @@
-import type { Workshop } from "@/types";
+import type { Workshop } from "../types/index.js";
 
 /* ------------------------------------------------------------------
    WORKSHOPS (mock data)
