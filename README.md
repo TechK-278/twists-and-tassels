@@ -3,18 +3,33 @@
 Frontend for the Twists & Tassels handmade crochet store.
 React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn-style UI (Radix) · React Router · Framer Motion · Zustand · React Hook Form + Zod · Sonner.
 
-> **Frontend only.** Checkout, custom orders, workshop registration, contact and newsletter are **demo flows**: nothing is sent to a server and no payment is taken. Submissions are stored in the browser's localStorage, behind a service layer, so you can connect a backend later.
+> **Full stack.** React frontend + one Vercel Function (`api/index.ts`) + Neon Postgres + Vercel Blob for images. Orders are priced on the server. The owner manages everything at **`/admin`**.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into /dist
-npm run preview    # serve the production build
+vercel env pull .env.local   # DATABASE_URL, BLOB_READ_WRITE_TOKEN, ADMIN_PASSWORD, SESSION_SECRET
+npm run db:setup             # creates tables, seeds products/workshops (safe to re-run)
+npm run dev                  # http://localhost:5173 — site + API (the API runs inside Vite locally)
+npm run test:api             # 39-check API smoke test (needs `npm run dev` running)
+npm run build                # type-check + production build
 ```
 
-Requires Node.js 20+.
+Deploys happen automatically when you `git push` to `main` (Vercel).
+
+## Admin panel
+
+Open **`/admin`** (e.g. https://twists-and-tassels.vercel.app/admin) and sign in with `ADMIN_PASSWORD`
+(stored in `.env.local` and in Vercel → Project → Settings → Environment Variables; change it there and redeploy).
+
+- **Orders** — search/filter, update status and payment, private notes, call/WhatsApp/email the customer
+- **Products** — add, edit, hide, delete; prices and sale prices; photo upload and ordering; colours; stock; labels
+- **Workshops** — dates, fees, seats, venue, poster
+- **Inbox** — custom requests (with reference photos), workshop sign-ups, messages, newsletter subscribers
+- **Store settings** — email, WhatsApp, phone, city, shipping charge, free-shipping threshold
+
+Shop changes appear within about a minute (the catalogue is cached briefly at the edge).
 
 ## Where to edit things
 
@@ -70,15 +85,16 @@ src/
 └── utils/                  cn, formatting, validation schemas, safe localStorage
 ```
 
-## Connecting a backend later
+## Backend
 
-Every service in `src/services` checks `IS_MOCK` (true while `VITE_API_URL` is unset).
-Create `.env` with `VITE_API_URL=https://api.example.com`, then implement the endpoints the services call:
+| Piece | Where |
+| --- | --- |
+| API (all routes) | `api/index.ts` — `/api/bootstrap`, `/api/orders`, `/api/submissions/:type`, `/api/upload`, `/api/admin/*` |
+| Validation | `api/_lib/schemas.ts` + shared form rules in `src/utils/validation.ts` |
+| Admin sign-in | `api/_lib/auth.ts` — signed HttpOnly cookie, 7-day session |
+| Database schema | `db/schema.sql` (products, workshops, settings, orders, submissions) |
+| Seed / setup | `scripts/db-setup.ts` (`npm run db:setup`) |
+| Frontend API calls | `src/services/*` (`catalog.ts` loads products, workshops and settings once at start-up) |
 
-- `GET /products`, `GET /products/:id`, `GET /products/:id/related`
-- `POST /orders` (then hand off to a payment gateway such as Razorpay)
-- `POST /custom-orders` (multipart, with reference images)
-- `GET /workshops`, `POST /workshops/:id/registrations`
-- `POST /contact`, `POST /newsletter`
-
-Cart and wishlist persistence lives in `cartService` / `wishlistService` (`load`/`save`). Replace them with API calls once user accounts exist. Components don't need to change.
+Payments: Cash on Delivery or UPI after confirmation (no online payment). To add Razorpay later, create the order in
+`POST /api/orders`, then confirm payment with Razorpay's webhook before marking it paid.
