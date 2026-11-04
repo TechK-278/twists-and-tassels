@@ -101,6 +101,7 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/upload$/,
     async (req) => {
+      // shortcut: public custom/ uploads have no rate limit (5 MB images only); add a Vercel Firewall rate limit if abused.
       const result = await handleUpload({
         request: req,
         body: (await body(req)) as HandleUploadBody,

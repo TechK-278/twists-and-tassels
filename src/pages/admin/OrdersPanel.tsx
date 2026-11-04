@@ -189,7 +189,7 @@ function OrderDetail({ order, onClose, reload }: { order: AdminOrder; onClose: (
       </div>
 
       <section className="mt-6">
-        <h3 className="text-xs font-medium tracking-wide text-muted uppercase">Customer</h3>
+        <h3 className="font-sans text-xs font-medium tracking-wide text-muted uppercase">Customer</h3>
         <p className="mt-2 font-medium">{order.fullName}</p>
         <p className="mt-1 text-sm whitespace-pre-line text-muted">
           {order.address}
@@ -221,7 +221,7 @@ function OrderDetail({ order, onClose, reload }: { order: AdminOrder; onClose: (
       </section>
 
       <section className="mt-6">
-        <h3 className="text-xs font-medium tracking-wide text-muted uppercase">Items</h3>
+        <h3 className="font-sans text-xs font-medium tracking-wide text-muted uppercase">Items</h3>
         <ul className="mt-2 divide-y divide-line">
           {order.items.map((i, idx) => (
             <li key={`${i.productId}-${idx}`} className="flex gap-3 py-3">

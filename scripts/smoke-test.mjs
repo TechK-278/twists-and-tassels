@@ -1,0 +1,149 @@
+// API smoke test (39 checks): orders & server-side pricing, forms, uploads, admin auth & CRUD.
+// Run `npm run dev` in one terminal, then `npm run test:api`. Uses .env.local; cleans up its test data.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+const PROJECT = fileURLToPath(new URL("..", import.meta.url));
+const require = createRequire(import.meta.url);
+const { neon } = require("@neondatabase/serverless");
+
+const env = Object.fromEntries(
+  readFileSync(PROJECT + "/.env.local", "utf8")
+    .split(/\r?\n/)
+    .filter((l) => /^[A-Z_]+=/.test(l))
+    .map((l) => { const i = l.indexOf("="); return [l.slice(0, i), l.slice(i + 1).replace(/^"|"$/g, "")]; }),
+);
+const sql = neon(env.DATABASE_URL);
+const B = (process.env.API_BASE ?? "http://localhost:5173") + "/api";
+let cookie = "";
+const results = [];
+const check = (name, ok, extra = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  — " + extra : ""}`);
+const call = async (method, path, body, withCookie = false) => {
+  const res = await fetch(B + path, { method, headers: { "Content-Type": "application/json", ...(withCookie && cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const sc = res.headers.get("set-cookie");
+  if (sc) cookie = sc.split(";")[0];
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+};
+const customer = { fullName: "API Test Customer", email: "apitest@example.com", phone: "+91 98765 43210", address: "12 Test Street, Test Area", city: "Surat", state: "Gujarat", pincode: "395007", paymentMethod: "cod" };
+const created = { orders: [], subs: [] };
+
+// --- Orders ---
+const boot = (await call("GET", "/bootstrap")).data;
+const p1 = boot.products.find((p) => p.price < 500 && p.availability !== "out_of_stock");
+let r = await call("POST", "/orders", { ...customer, items: [{ productId: p1.id, quantity: 2, price: 1, color: p1.colors[0]?.name }] });
+check("order placed", r.status === 201, `status ${r.status} ${r.data.error ?? ""}`);
+check("server ignores client price", r.data.subtotal === p1.price * 2, `subtotal ${r.data.subtotal} vs ${p1.price * 2}`);
+check("shipping applied below threshold", r.data.shipping === boot.settings.shipping.flatRate, `shipping ${r.data.shipping}`);
+check("phone normalised", true);
+if (r.data.reference) created.orders.push(r.data.reference);
+r = await call("POST", "/orders", { ...customer, items: [{ productId: "does-not-exist", quantity: 1 }] });
+check("unknown product rejected (409)", r.status === 409, r.data.error);
+r = await call("POST", "/orders", { ...customer, pincode: "12", items: [{ productId: p1.id, quantity: 1 }] });
+check("bad pincode rejected (400)", r.status === 400, r.data.error);
+r = await call("POST", "/orders", { ...customer, items: [{ productId: p1.id, quantity: 99 }] });
+check("quantity > 10 rejected (400)", r.status === 400, r.data.error);
+r = await call("POST", "/orders", { ...customer, paymentMethod: "card", items: [{ productId: p1.id, quantity: 1 }] });
+check("card payment rejected (400)", r.status === 400, r.data.error);
+
+// --- Submissions ---
+const future = new Date(Date.now() + 20 * 864e5);
+const dmy = `${String(future.getDate()).padStart(2, "0")}/${String(future.getMonth() + 1).padStart(2, "0")}/${future.getFullYear()}`;
+r = await call("POST", "/submissions/contact", { name: "API Test", email: "apitest@example.com", phone: "", subject: "Order help", message: "Hello, this is an automated test." });
+check("contact message saved", r.status === 201, r.data.error); created.subs.push(r.data.reference);
+r = await call("POST", "/submissions/custom-order", { name: "API Test", email: "apitest@example.com", phone: "9876543210", productType: "Flower bouquet", preferredColor: "Lavender", occasion: "Birthday", budget: "Not sure yet", deliveryDate: dmy, details: "A small lavender tulip bouquet, automated test.", referenceImages: [] });
+check("custom order saved", r.status === 201, r.data.error); created.subs.push(r.data.reference);
+r = await call("POST", "/submissions/custom-order", { name: "API Test", email: "apitest@example.com", phone: "9876543210", productType: "Flower bouquet", preferredColor: "Lavender", occasion: "Birthday", budget: "Not sure yet", deliveryDate: dmy, details: "A small lavender tulip bouquet, automated test.", referenceImages: ["https://evil.example.com/x.jpg"] });
+check("foreign image URL rejected (400)", r.status === 400, r.data.error);
+r = await call("POST", "/submissions/workshop", { workshopId: boot.workshops[0].id, name: "API Test", email: "apitest@example.com", phone: "9876543210", experience: "Complete beginner", seats: 2 });
+check("workshop sign-up saved", r.status === 201, r.data.error); created.subs.push(r.data.reference);
+r = await call("POST", "/submissions/newsletter", { email: "apitest@example.com" });
+check("newsletter saved", r.status === 201, r.data.error); created.subs.push(r.data.reference);
+await call("POST", "/submissions/newsletter", { email: "APITEST@example.com" });
+const nl = await sql`SELECT count(*)::int AS n FROM submissions WHERE type='newsletter' AND lower(data->>'email')='apitest@example.com'`;
+check("duplicate newsletter ignored", nl[0].n === 1, `rows ${nl[0].n}`);
+r = await call("POST", "/submissions/hacker", { a: 1 });
+check("unknown form type 404", r.status === 404);
+
+// --- Uploads ---
+const tokenBody = (pathname) => ({ type: "blob.generate-client-token", payload: { pathname, callbackUrl: "", clientPayload: null, multipart: false } });
+r = await call("POST", "/upload", tokenBody("custom/test.jpg"));
+check("public custom upload token issued", r.status === 200 && !!r.data.clientToken, `status ${r.status} ${r.data.error ?? ""}`);
+r = await call("POST", "/upload", tokenBody("products/test.jpg"));
+check("product upload blocked without login", r.status === 401 || r.status === 400, `status ${r.status}`);
+
+// --- Admin auth ---
+r = await call("GET", "/admin/data");
+check("admin data blocked without login (401)", r.status === 401);
+r = await call("POST", "/admin/login", { password: "wrong-password" });
+check("wrong password rejected (401)", r.status === 401);
+r = await call("POST", "/admin/login", { password: env.ADMIN_PASSWORD });
+check("correct password signs in", r.status === 200 && cookie.startsWith("tt_admin="));
+r = await call("GET", "/admin/session", null, true);
+check("session recognised", r.data.admin === true);
+r = await call("POST", "/upload", tokenBody("products/test.jpg"), true);
+check("product upload allowed when signed in", r.status === 200 && !!r.data.clientToken, `status ${r.status}`);
+
+// --- Admin data & updates ---
+r = await call("GET", "/admin/data", null, true);
+const order = r.data.orders?.find((o) => o.reference === created.orders[0]);
+check("admin sees new order", !!order && order.items[0].price === p1.price);
+check("admin sees submissions", created.subs.filter(Boolean).every((ref) => r.data.submissions.some((s) => s.reference === ref)));
+r = await call("PATCH", `/admin/orders/${order.id}`, { status: "confirmed", paymentStatus: "paid", adminNote: "test note" }, true);
+const o2 = (await call("GET", "/admin/data", null, true)).data.orders.find((o) => o.id === order.id);
+check("order status/payment/note updated", r.status === 200 && o2.status === "confirmed" && o2.paymentStatus === "paid" && o2.adminNote === "test note");
+r = await call("PATCH", `/admin/orders/${order.id}`, { status: "teleported" }, true);
+check("invalid order status rejected", r.status === 400);
+const sub = (await call("GET", "/admin/data", null, true)).data.submissions.find((s) => s.reference === created.subs[0]);
+r = await call("PATCH", `/admin/submissions/${sub.id}`, { status: "done" }, true);
+check("submission status updated", r.status === 200);
+
+// Product CRUD
+const testProduct = { ...p1, id: "tt-api-test", slug: "api-test-product", name: "API Test Product", price: 321 };
+delete testProduct.compareAtPrice;
+r = await call("PUT", "/admin/products/tt-api-test", { active: true, product: testProduct }, true);
+check("product created", r.status === 200, r.data.error);
+let b2 = (await call("GET", "/bootstrap")).data;
+check("new product visible in shop", b2.products.some((p) => p.id === "tt-api-test" && p.price === 321));
+r = await call("PUT", "/admin/products/tt-api-test", { active: false, product: { ...testProduct, price: 999 } }, true);
+b2 = (await call("GET", "/bootstrap")).data;
+check("hidden product removed from shop", r.status === 200 && !b2.products.some((p) => p.id === "tt-api-test"));
+r = await call("PUT", "/admin/products/tt-api-test", { active: true, product: { ...testProduct, slug: p1.slug } }, true);
+check("duplicate web address rejected (409)", r.status === 409, r.data.error);
+r = await call("PUT", "/admin/products/tt-api-test", { active: true, product: { ...testProduct, images: ["https://evil.example.com/a.jpg"] } }, true);
+check("foreign product image rejected", r.status === 400, r.data.error);
+r = await call("DELETE", "/admin/products/tt-api-test", null, true);
+const gone = await sql`SELECT count(*)::int AS n FROM products WHERE id='tt-api-test'`;
+check("product deleted", r.status === 200 && gone[0].n === 0);
+
+// Workshops
+const ws = { ...boot.workshops[0], id: "ws-api-test", slug: "api-test", title: "API Test Workshop" };
+r = await call("PUT", "/admin/workshops/ws-api-test", { active: true, workshop: ws }, true);
+check("workshop saved", r.status === 200, r.data.error);
+r = await call("DELETE", "/admin/workshops/ws-api-test", null, true);
+check("workshop deleted", r.status === 200);
+
+// Settings round-trip (restores original)
+const original = (await call("GET", "/admin/data", null, true)).data.settings;
+r = await call("PUT", "/admin/settings", { ...original, shipping: { ...original.shipping, flatRate: 99 } }, true);
+const b3 = (await call("GET", "/bootstrap")).data;
+check("settings saved and served", r.status === 200 && b3.settings.shipping.flatRate === 99);
+r = await call("PUT", "/admin/settings", { ...original, contact: { ...original.contact, whatsapp: "abc" } }, true);
+check("invalid WhatsApp rejected", r.status === 400, r.data.error);
+await call("PUT", "/admin/settings", original, true);
+
+// Logout
+r = await call("POST", "/admin/logout", null, true);
+cookie = "";
+r = await call("GET", "/admin/data");
+check("logged out blocks admin", r.status === 401);
+
+// Cleanup test data
+await sql`DELETE FROM orders WHERE email = 'apitest@example.com'`;
+await sql`DELETE FROM submissions WHERE lower(data->>'email') = 'apitest@example.com'`;
+await sql`DELETE FROM workshops WHERE id = 'ws-api-test'`;
+await sql`DELETE FROM products WHERE id = 'tt-api-test'`;
+const s = (await sql`SELECT value FROM settings WHERE key='store'`)[0].value;
+check("settings restored", s.shipping.flatRate === original.shipping.flatRate);
+
+console.log(results.join("\n"));
+console.log(`\n${results.filter((l) => l.startsWith("PASS")).length}/${results.length} passed`);

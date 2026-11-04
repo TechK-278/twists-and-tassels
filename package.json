@@ -4,12 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
+    "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "dev:frontend": "vite",
-    "db:setup": "node --env-file=.env.local scripts/db-setup.ts"
+    "db:setup": "node --env-file=.env.local scripts/db-setup.ts",
+    "test:api": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.1",
