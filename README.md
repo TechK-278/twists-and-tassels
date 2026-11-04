@@ -12,7 +12,7 @@ npm install
 vercel env pull .env.local   # DATABASE_URL, BLOB_READ_WRITE_TOKEN, ADMIN_PASSWORD, SESSION_SECRET
 npm run db:setup             # creates tables, seeds products/workshops (safe to re-run)
 npm run dev                  # http://localhost:5173 — site + API (the API runs inside Vite locally)
-npm run test:api             # 39-check API smoke test (needs `npm run dev` running)
+npm run test:api             # API smoke test (needs `npm run dev` running)
 npm run build                # type-check + production build
 ```
 

@@ -32,6 +32,12 @@ export const site = {
     responseTime: "We usually reply within 24–48 hours.",
   },
 
+  /* UPI payments. Set your UPI ID in Admin → Store settings; when empty, customers see "UPI after confirmation". */
+  payment: {
+    upiId: "" as string,
+    payeeName: "Twists & Tassels" as string,
+  },
+
   /* PLACEHOLDER shipping rules — replace with your real policy. */
   shipping: {
     flatRate: 80,

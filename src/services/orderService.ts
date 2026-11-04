@@ -7,6 +7,8 @@ export interface PlacedOrder {
   subtotal: number;
   shipping: number;
   total: number;
+  /** Present when the customer chose UPI and the store has a UPI ID set. */
+  upi?: { upiId: string; payeeName: string };
 }
 
 type OrderInput = Omit<CheckoutPayload, "items" | "subtotal" | "shipping" | "total"> & { items: CartItem[] };
@@ -18,4 +20,5 @@ export const orderService = {
       ...customer,
       items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color, customization: i.customization })),
     }),
+  submitUpiPayment: (reference: string, utr: string, phone: string) => post<{ ok: true }>(`/orders/${reference}/payment`, { utr, phone }),
 };

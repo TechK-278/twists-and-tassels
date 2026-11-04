@@ -11,7 +11,7 @@ import { cn } from "@/utils/cn";
 import { EmptyPanel, PanelHeader, StatusPill, fmtDateTime, statusLabel, useAdmin } from "./shared";
 
 const statuses: OrderStatus[] = ["new", "confirmed", "in_progress", "shipped", "delivered", "cancelled"];
-const payments: PaymentStatus[] = ["unpaid", "paid", "refunded"];
+const payments: PaymentStatus[] = ["unpaid", "verifying", "paid", "refunded"];
 
 export default function OrdersPanel() {
   const { data, reload } = useAdmin();
@@ -213,6 +213,12 @@ function OrderDetail({ order, onClose, reload }: { order: AdminOrder; onClose: (
             </a>
           </Button>
         </div>
+        {order.paymentReference && (
+          <p className="mt-3 rounded-xl bg-lavender-soft p-3 text-sm">
+            <span className="font-medium">UPI transaction ID (UTR):</span> <span className="tabular-nums select-all">{order.paymentReference}</span>
+            <span className="mt-0.5 block text-xs text-muted">Check this in your bank or UPI app, then set payment to “Paid”.</span>
+          </p>
+        )}
         {order.notes && (
           <p className="mt-3 rounded-xl bg-cream p-3 text-sm">
             <span className="font-medium">Customer note:</span> {order.notes}

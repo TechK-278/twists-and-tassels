@@ -66,6 +66,10 @@ export const settingsSchema = z.object({
     location: text(120),
     responseTime: text(120),
   }),
+  payment: z.object({
+    upiId: z.union([z.literal(""), z.string().trim().regex(/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,64}$/, "UPI ID looks wrong, e.g. yourname@okaxis")]),
+    payeeName: text(60).min(2, "Enter the name shown to customers when they pay"),
+  }),
   shipping: z.object({
     flatRate: z.number().int().min(0).max(10_000),
     freeShippingThreshold: z.number().int().min(0).max(1_000_000),
@@ -101,9 +105,15 @@ export type SubmissionType = keyof typeof submissionSchemas;
 export const orderPatchSchema = z
   .object({
     status: z.enum(["new", "confirmed", "in_progress", "shipped", "delivered", "cancelled"]).optional(),
-    paymentStatus: z.enum(["unpaid", "paid", "refunded"]).optional(),
+    paymentStatus: z.enum(["unpaid", "verifying", "paid", "refunded"]).optional(),
     adminNote: text(1000).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
+
+// UPI transaction reference (UTR) entered by the customer after paying; phone proves it's their order.
+export const upiPaymentSchema = z.object({
+  utr: z.string().trim().regex(/^[A-Za-z0-9]{10,22}$/, "Enter the 12-digit UPI transaction ID (UTR) from your payment app"),
+  phone: z.string().trim().transform((v) => v.replace(/\D/g, "").slice(-10)),
+});
 
 export const submissionPatchSchema = z.object({ status: z.enum(["new", "in_progress", "done", "archived"]) });

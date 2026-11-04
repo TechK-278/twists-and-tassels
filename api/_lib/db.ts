@@ -7,8 +7,13 @@ export const sql = neon(url ?? "postgres://missing-database-url@localhost/db");
 
 export async function getSettings(): Promise<StoreSettings> {
   const rows = await sql`SELECT value FROM settings WHERE key = 'store'`;
-  // Falls back to the defaults in src/data/site.ts until the owner saves settings.
-  return (rows[0]?.value as StoreSettings | undefined) ?? { contact: { ...site.contact }, shipping: { ...site.shipping } };
+  const saved = rows[0]?.value as Partial<StoreSettings> | undefined;
+  // Defaults from src/data/site.ts fill any section the owner hasn't saved yet.
+  return {
+    contact: { ...site.contact, ...saved?.contact },
+    shipping: { ...site.shipping, ...saved?.shipping },
+    payment: { ...site.payment, ...saved?.payment },
+  };
 }
 
 export const shippingFor = (subtotal: number, s: StoreSettings["shipping"]) =>

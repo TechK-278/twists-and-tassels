@@ -17,15 +17,20 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form-controls";
 import { ProductImage } from "@/components/shared/ProductImage";
 import { EmptyState, InstagramIcon, PageHeader, Seo, WhatsAppIcon } from "@/components/shared/Primitives";
 import { OrderTotals } from "@/components/product/OrderSummary";
+import { UpiPayment } from "@/components/product/UpiPayment";
 import { cn } from "@/utils/cn";
 import { formatPrice } from "@/utils/format";
 
 type CheckoutOutput = z.output<typeof checkoutSchema>;
 
-const paymentOptions = [
-  { value: "cod", label: "Cash on Delivery", desc: "Pay in cash when your order arrives", icon: Banknote },
-  { value: "upi", label: "UPI after confirmation", desc: "We'll share UPI details once we confirm your order", icon: Smartphone },
-] as const;
+// Read at render time: site.payment is filled from the store settings at start-up.
+const paymentOptions = () =>
+  [
+    { value: "cod", label: "Cash on Delivery", desc: "Pay in cash when your order arrives", icon: Banknote },
+    site.payment.upiId
+      ? { value: "upi", label: "UPI — pay now", desc: "Scan a QR code or use any UPI app after placing your order", icon: Smartphone }
+      : { value: "upi", label: "UPI after confirmation", desc: "We'll share UPI details once we confirm your order", icon: Smartphone },
+  ] as const;
 
 interface Confirmation {
   order: PlacedOrder;
@@ -146,7 +151,7 @@ export default function CheckoutPage() {
               <fieldset>
                 <legend className="sr-only">Choose a payment method</legend>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {paymentOptions.map(({ value, label, desc, icon: Icon }) => (
+                  {paymentOptions().map(({ value, label, desc, icon: Icon }) => (
                     <label
                       key={value}
                       className={cn(
@@ -247,11 +252,13 @@ function OrderConfirmation({ order, name, email, phone, paymentMethod }: Confirm
           <p className="mt-4 text-muted">
             Order number <strong className="font-medium text-ink">{order.reference}</strong>. We'll contact you at{" "}
             <span className="text-ink">{phone}</span> or <span className="text-ink">{email}</span> to confirm the details
-            {paymentMethod === "upi" ? " and share UPI payment details" : ""}.
+            {paymentMethod === "upi" && !order.upi ? " and share UPI payment details" : ""}.
           </p>
           <p className="mt-2 text-sm text-muted">
-            Payment: {paymentMethod === "cod" ? "Cash on Delivery" : "UPI after confirmation"}. Please keep your order number handy.
+            Payment: {paymentMethod === "cod" ? "Cash on Delivery" : order.upi ? "UPI" : "UPI after confirmation"}. Please keep your order number handy.
           </p>
+
+          {order.upi && <UpiPayment reference={order.reference} amount={order.total} phone={phone} upiId={order.upi.upiId} payeeName={order.upi.payeeName} />}
 
           <div className="mt-10 rounded-3xl border border-line bg-ivory p-6 text-left">
             <ul className="divide-y divide-line">

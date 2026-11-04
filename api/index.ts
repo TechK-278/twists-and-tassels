@@ -7,6 +7,7 @@ import { checkPassword, clearCookie, isAdmin, sessionCookie } from "./_lib/auth.
 import {
   orderPatchSchema,
   orderSchema,
+  upiPaymentSchema,
   productWriteSchema,
   settingsSchema,
   submissionPatchSchema,
@@ -76,13 +77,28 @@ const routes: [string, RegExp, Handler][] = [
         return { productId: i.productId, slug: p.slug, name: p.name, image: p.images[0] ?? "", price: p.price, quantity: i.quantity, color: i.color, customization: i.customization };
       });
       const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
-      const shipping = shippingFor(subtotal, (await getSettings()).shipping);
+      const settings = await getSettings();
+      const shipping = shippingFor(subtotal, settings.shipping);
       const ref = reference("TT");
       await sql`
         INSERT INTO orders (reference, full_name, email, phone, address, city, state, pincode, notes, items, subtotal, shipping, total, payment_method)
         VALUES (${ref}, ${input.fullName}, ${input.email}, ${input.phone}, ${input.address}, ${input.city}, ${input.state}, ${input.pincode},
                 ${input.notes || null}, ${JSON.stringify(items)}::jsonb, ${subtotal}, ${shipping}, ${subtotal + shipping}, ${input.paymentMethod})`;
-      return json({ reference: ref, items, subtotal, shipping, total: subtotal + shipping }, 201);
+      const upi = input.paymentMethod === "upi" && settings.payment.upiId ? settings.payment : undefined;
+      return json({ reference: ref, items, subtotal, shipping, total: subtotal + shipping, upi }, 201);
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/orders\/(TT-[0-9A-F]{8})\/payment$/,
+    async (req, [ref]) => {
+      const { utr, phone } = upiPaymentSchema.parse(await body(req));
+      const rows = await sql`
+        UPDATE orders SET payment_reference = ${utr}, payment_status = 'verifying', updated_at = now()
+        WHERE reference = ${ref} AND phone = ${phone} AND payment_method = 'upi' AND payment_status IN ('unpaid', 'verifying')
+        RETURNING id`;
+      if (!rows.length) throw new HttpError(404, "We couldn't find an unpaid UPI order with that number and phone.");
+      return json({ ok: true });
     },
   ],
   [
@@ -139,7 +155,7 @@ const routes: [string, RegExp, Handler][] = [
       // shortcut: loads the latest 500 orders / 1000 submissions in one call; paginate if the store outgrows that.
       const [orders, submissions, products, workshops, settings] = await Promise.all([
         sql`SELECT id, reference, full_name AS "fullName", email, phone, address, city, state, pincode, notes, items, subtotal, shipping, total,
-                   payment_method AS "paymentMethod", payment_status AS "paymentStatus", status, admin_note AS "adminNote", created_at AS "createdAt"
+                   payment_method AS "paymentMethod", payment_status AS "paymentStatus", payment_reference AS "paymentReference", status, admin_note AS "adminNote", created_at AS "createdAt"
             FROM orders ORDER BY created_at DESC LIMIT 500`,
         sql`SELECT id, reference, type, data, status, created_at AS "createdAt" FROM submissions ORDER BY created_at DESC LIMIT 1000`,
         sql`SELECT active, data FROM products ORDER BY sort, id`,

@@ -61,3 +61,8 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS submissions_type_idx ON submissions (type, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS newsletter_email_idx ON submissions ((lower(data->>'email'))) WHERE type = 'newsletter';
+
+-- UPI payments: customer-submitted transaction reference (UTR) + 'verifying' status.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference text;
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_payment_status_check CHECK (payment_status IN ('unpaid', 'verifying', 'paid', 'refunded'));

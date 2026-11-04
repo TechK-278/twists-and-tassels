@@ -34,6 +34,7 @@ const statusTone: Record<string, keyof typeof tones> = {
   archived: "muted",
   refunded: "muted",
   unpaid: "new",
+  verifying: "active",
   hidden: "muted",
   live: "good",
 };

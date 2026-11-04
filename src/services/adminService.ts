@@ -3,7 +3,7 @@ import type { site } from "@/data/site";
 import { http, post } from "./client";
 
 export type OrderStatus = "new" | "confirmed" | "in_progress" | "shipped" | "delivered" | "cancelled";
-export type PaymentStatus = "unpaid" | "paid" | "refunded";
+export type PaymentStatus = "unpaid" | "verifying" | "paid" | "refunded";
 export type SubmissionType = "custom-order" | "workshop" | "contact" | "newsletter";
 export type SubmissionStatus = "new" | "in_progress" | "done" | "archived";
 
@@ -24,6 +24,7 @@ export interface AdminOrder {
   total: number;
   paymentMethod: "cod" | "upi";
   paymentStatus: PaymentStatus;
+  paymentReference: string | null;
   status: OrderStatus;
   adminNote: string | null;
   createdAt: string;
@@ -41,6 +42,7 @@ export interface Submission {
 export interface StoreSettings {
   contact: typeof site.contact;
   shipping: typeof site.shipping;
+  payment: typeof site.payment;
 }
 
 export interface AdminData {

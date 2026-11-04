@@ -13,6 +13,7 @@ export default function SettingsPanel() {
   const [error, setError] = useState<string>();
   const contact = (k: keyof StoreSettings["contact"], v: string) => setS({ ...s, contact: { ...s.contact, [k]: v } });
   const shipping = (k: keyof StoreSettings["shipping"], v: string | number) => setS({ ...s, shipping: { ...s.shipping, [k]: v } });
+  const payment = (k: keyof StoreSettings["payment"], v: string) => setS({ ...s, payment: { ...s.payment, [k]: v } });
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +32,7 @@ export default function SettingsPanel() {
 
   return (
     <form onSubmit={save} className="max-w-3xl">
-      <PanelHeader title="Store settings" description="Contact details and shipping charges shown across the website." actions={<Button type="submit" loading={saving}>Save settings</Button>} />
+      <PanelHeader title="Store settings" description="Contact details, UPI payments and shipping charges." actions={<Button type="submit" loading={saving}>Save settings</Button>} />
       {error && (
         <p role="alert" className="mb-6 rounded-xl border border-danger/30 bg-blush-soft px-4 py-3 text-sm text-danger">
           {error}
@@ -54,6 +55,16 @@ export default function SettingsPanel() {
             </Field>
             <Field id="s-resp" label="Response time message" className="sm:col-span-2">
               <Input value={s.contact.responseTime} onChange={(e) => contact("responseTime", e.target.value)} />
+            </Field>
+          </div>
+        </Section>
+        <Section title="UPI payments" description="When a UPI ID is set, customers who choose UPI see a QR code with the exact amount right after ordering.">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field id="s-upi" label="Your UPI ID" hint="e.g. yourname@okaxis. Leave empty to share UPI details manually.">
+              <Input value={s.payment.upiId} onChange={(e) => payment("upiId", e.target.value.trim())} autoComplete="off" />
+            </Field>
+            <Field id="s-payee" label="Name shown when paying" hint="Should match the name on your UPI account.">
+              <Input value={s.payment.payeeName} onChange={(e) => payment("payeeName", e.target.value)} required />
             </Field>
           </div>
         </Section>

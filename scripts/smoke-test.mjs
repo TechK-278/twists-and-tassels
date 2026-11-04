@@ -1,4 +1,4 @@
-// API smoke test (39 checks): orders & server-side pricing, forms, uploads, admin auth & CRUD.
+// API smoke test: orders & server-side pricing, forms, uploads, admin auth & CRUD.
 // Run `npm run dev` in one terminal, then `npm run test:api`. Uses .env.local; cleans up its test data.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -121,6 +121,32 @@ r = await call("PUT", "/admin/workshops/ws-api-test", { active: true, workshop: 
 check("workshop saved", r.status === 200, r.data.error);
 r = await call("DELETE", "/admin/workshops/ws-api-test", null, true);
 check("workshop deleted", r.status === 200);
+
+// UPI payments (temporarily sets a test UPI ID, then restores settings)
+{
+  const before = (await call("GET", "/admin/data", null, true)).data.settings;
+  r = await call("PUT", "/admin/settings", { ...before, payment: { upiId: "not a upi id", payeeName: "Test" } }, true);
+  check("invalid UPI ID rejected", r.status === 400, r.data.error);
+  await call("PUT", "/admin/settings", { ...before, payment: { upiId: "smoketest@okaxis", payeeName: "Twists & Tassels" } }, true);
+  r = await call("POST", "/orders", { ...customer, paymentMethod: "upi", items: [{ productId: p1.id, quantity: 1 }] });
+  const upiRef = r.data.reference;
+  check("UPI order returns payment details", r.status === 201 && r.data.upi?.upiId === "smoketest@okaxis", r.data.error);
+  r = await call("POST", `/orders/${upiRef}/payment`, { utr: "412345678901", phone: "9000000000" });
+  check("UTR with wrong phone rejected (404)", r.status === 404);
+  r = await call("POST", `/orders/${upiRef}/payment`, { utr: "12", phone: customer.phone });
+  check("malformed UTR rejected (400)", r.status === 400, r.data.error);
+  r = await call("POST", `/orders/${upiRef}/payment`, { utr: "412345678901", phone: customer.phone });
+  check("valid UTR accepted", r.status === 200, r.data.error);
+  let o = (await call("GET", "/admin/data", null, true)).data.orders.find((x) => x.reference === upiRef);
+  check("admin sees UTR + verifying", o?.paymentStatus === "verifying" && o?.paymentReference === "412345678901");
+  await call("PATCH", `/admin/orders/${o.id}`, { paymentStatus: "paid" }, true);
+  r = await call("POST", `/orders/${upiRef}/payment`, { utr: "999999999999", phone: customer.phone });
+  o = (await call("GET", "/admin/data", null, true)).data.orders.find((x) => x.reference === upiRef);
+  check("paid order can't be overwritten", r.status === 404 && o.paymentReference === "412345678901");
+  r = await call("POST", "/orders", { ...customer, items: [{ productId: p1.id, quantity: 1 }] });
+  check("COD order has no UPI details", r.status === 201 && !r.data.upi);
+  await call("PUT", "/admin/settings", before, true);
+}
 
 // Settings round-trip (restores original)
 const original = (await call("GET", "/admin/data", null, true)).data.settings;
