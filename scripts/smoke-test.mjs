@@ -1,4 +1,6 @@
-// API smoke test: orders & server-side pricing, forms, uploads, admin auth & CRUD.
+// API smoke test: orders & server-side pricing, forms, uploads, admin auth & CRUD, security.
+// WARNING: local dev uses the LIVE database. This test must never write fake values to real
+// settings: settings are only re-saved unchanged, and rejected writes change nothing.
 // Run `npm run dev` in one terminal, then `npm run test:api`. Uses .env.local; cleans up its test data.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -16,10 +18,11 @@ const env = Object.fromEntries(
 const sql = neon(env.DATABASE_URL);
 const B = (process.env.API_BASE ?? "http://localhost:5173") + "/api";
 let cookie = "";
+const RUN_IP = `203.0.113.${1 + Math.floor(Math.random() * 250)}`;
 const results = [];
-const check = (name, ok, extra = "") => results.push(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  — " + extra : ""}`);
+const check = (name, ok, extra = "") => { const line = `${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  — " + extra : ""}`; results.push(line); console.log(line); };
 const call = async (method, path, body, withCookie = false) => {
-  const res = await fetch(B + path, { method, headers: { "Content-Type": "application/json", ...(withCookie && cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(B + path, { method, headers: { "Content-Type": "application/json", "x-real-ip": RUN_IP, ...(withCookie && cookie ? { cookie } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const sc = res.headers.get("set-cookie");
   if (sc) cookie = sc.split(";")[0];
   return { status: res.status, data: await res.json().catch(() => ({})) };
@@ -122,15 +125,14 @@ check("workshop saved", r.status === 200, r.data.error);
 r = await call("DELETE", "/admin/workshops/ws-api-test", null, true);
 check("workshop deleted", r.status === 200);
 
-// UPI payments (temporarily sets a test UPI ID, then restores settings)
+// UPI payments (uses whatever UPI ID the store has; never writes one)
 {
   const before = (await call("GET", "/admin/data", null, true)).data.settings;
   r = await call("PUT", "/admin/settings", { ...before, payment: { upiId: "not a upi id", payeeName: "Test" } }, true);
   check("invalid UPI ID rejected", r.status === 400, r.data.error);
-  await call("PUT", "/admin/settings", { ...before, payment: { upiId: "smoketest@okaxis", payeeName: "Twists & Tassels" } }, true);
   r = await call("POST", "/orders", { ...customer, paymentMethod: "upi", items: [{ productId: p1.id, quantity: 1 }] });
   const upiRef = r.data.reference;
-  check("UPI order returns payment details", r.status === 201 && r.data.upi?.upiId === "smoketest@okaxis", r.data.error);
+  check("UPI details match store settings", r.status === 201 && (r.data.upi?.upiId ?? "") === before.payment.upiId, r.data.error);
   r = await call("POST", `/orders/${upiRef}/payment`, { utr: "412345678901", phone: "9000000000" });
   check("UTR with wrong phone rejected (404)", r.status === 404);
   r = await call("POST", `/orders/${upiRef}/payment`, { utr: "12", phone: customer.phone });
@@ -145,17 +147,29 @@ check("workshop deleted", r.status === 200);
   check("paid order can't be overwritten", r.status === 404 && o.paymentReference === "412345678901");
   r = await call("POST", "/orders", { ...customer, items: [{ productId: p1.id, quantity: 1 }] });
   check("COD order has no UPI details", r.status === 201 && !r.data.upi);
-  await call("PUT", "/admin/settings", before, true);
 }
 
-// Settings round-trip (restores original)
+// Settings: saved unchanged, so a crash here can never leave test values on the live site
 const original = (await call("GET", "/admin/data", null, true)).data.settings;
-r = await call("PUT", "/admin/settings", { ...original, shipping: { ...original.shipping, flatRate: 99 } }, true);
-const b3 = (await call("GET", "/bootstrap")).data;
-check("settings saved and served", r.status === 200 && b3.settings.shipping.flatRate === 99);
+r = await call("PUT", "/admin/settings", original, true);
+check("settings save works", r.status === 200, r.data.error);
 r = await call("PUT", "/admin/settings", { ...original, contact: { ...original.contact, whatsapp: "abc" } }, true);
 check("invalid WhatsApp rejected", r.status === 400, r.data.error);
-await call("PUT", "/admin/settings", original, true);
+
+// Security
+const raw = (path, init) => fetch(B + path, { ...init, headers: { "Content-Type": "application/json", "x-real-ip": RUN_IP, ...init?.headers } });
+let res = await raw("/admin/logout", { method: "POST", body: "{}", headers: { cookie, origin: "https://evil.example.com" } });
+check("admin write from another site blocked (403)", res.status === 403);
+res = await raw("/admin/data", { headers: { cookie: "tt_admin=9999999999.forged-signature" } });
+check("forged session cookie rejected (401)", res.status === 401);
+const dataRes = await raw("/admin/data", { headers: { cookie } });
+check("weak-password flag present", typeof (await dataRes.json()).weakPassword === "boolean");
+const attackIp = `203.0.113.${1 + ((Number(RUN_IP.split(".")[3]) + 1) % 250)}`;
+let lastStatus = 0;
+for (let i = 0; i < 11; i++) lastStatus = (await raw("/admin/login", { method: "POST", body: JSON.stringify({ password: "guess" + i }), headers: { "x-real-ip": attackIp } })).status;
+check("password guessing blocked after 10 tries (429)", lastStatus === 429, `status ${lastStatus}`);
+res = await raw("/admin/login", { method: "POST", body: JSON.stringify({ password: env.ADMIN_PASSWORD }), headers: { "x-real-ip": attackIp } });
+check("blocked even with the right password", res.status === 429);
 
 // Logout
 r = await call("POST", "/admin/logout", null, true);
@@ -168,8 +182,9 @@ await sql`DELETE FROM orders WHERE email = 'apitest@example.com'`;
 await sql`DELETE FROM submissions WHERE lower(data->>'email') = 'apitest@example.com'`;
 await sql`DELETE FROM workshops WHERE id = 'ws-api-test'`;
 await sql`DELETE FROM products WHERE id = 'tt-api-test'`;
+await sql`DELETE FROM rate_limits WHERE key LIKE '%:203.0.113.%'`;
 const s = (await sql`SELECT value FROM settings WHERE key='store'`)[0].value;
-check("settings restored", s.shipping.flatRate === original.shipping.flatRate);
+check("settings unchanged", JSON.stringify(s) === JSON.stringify(original) || (s.shipping.flatRate === original.shipping.flatRate && s.payment?.upiId === original.payment.upiId));
 
 console.log(results.join("\n"));
 console.log(`\n${results.filter((l) => l.startsWith("PASS")).length}/${results.length} passed`);

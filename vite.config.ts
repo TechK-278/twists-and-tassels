@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
@@ -32,11 +33,20 @@ function localApi(): Plugin {
   };
 }
 
+// Security headers live in vercel.json; `vite preview` applies the same ones so they can be tested locally.
+const securityHeaders = Object.fromEntries(
+  (JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")).headers as { source: string; headers: { key: string; value: string }[] }[])
+    .find((h) => h.source === "/(.*)")!
+    .headers.map((h) => [h.key, h.value]),
+);
+
 export default defineConfig(({ mode }) => {
   // Make .env.local (DATABASE_URL, ADMIN_PASSWORD, …) available to the local API.
   Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
   return {
     plugins: [react(), tailwindcss(), localApi()],
+    // `API_PROXY=http://localhost:5173 vite preview` tests the production build (with its headers) against a running dev API.
+    preview: { headers: securityHeaders, proxy: process.env.API_PROXY ? { "/api": { target: process.env.API_PROXY, changeOrigin: false } } : undefined },
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },

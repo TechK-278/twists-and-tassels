@@ -66,3 +66,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS newsletter_email_idx ON submissions ((lower(da
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference text;
 ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_status_check;
 ALTER TABLE orders ADD CONSTRAINT orders_payment_status_check CHECK (payment_status IN ('unpaid', 'verifying', 'paid', 'refunded'));
+
+-- Per-IP rate limits for login, orders, forms and uploads (see api/_lib/ratelimit.ts).
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key          text PRIMARY KEY,
+  window_start timestamptz NOT NULL,
+  count        integer NOT NULL
+);

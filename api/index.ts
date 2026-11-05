@@ -3,7 +3,8 @@ import { randomBytes } from "node:crypto";
 import { ZodError } from "zod";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { sql, getSettings, shippingFor } from "./_lib/db.js";
-import { checkPassword, clearCookie, isAdmin, sessionCookie } from "./_lib/auth.js";
+import { checkPassword, clearCookie, isAdmin, sessionCookie, weakPassword } from "./_lib/auth.js";
+import { allow } from "./_lib/ratelimit.js";
 import {
   orderPatchSchema,
   orderSchema,
@@ -39,6 +40,10 @@ const requireAdmin = (req: Request) => {
   if (!isAdmin(req)) throw new HttpError(401, "Please sign in again");
 };
 
+const limit = async (req: Request, bucket: string, max: number, windowSeconds: number) => {
+  if (!(await allow(req, bucket, max, windowSeconds))) throw new HttpError(429, "Too many attempts. Please wait a few minutes and try again.");
+};
+
 const reference = (prefix: string) => `${prefix}-${randomBytes(4).toString("hex").toUpperCase()}`;
 
 type Handler = (req: Request, params: string[]) => Promise<Response>;
@@ -64,6 +69,7 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/orders$/,
     async (req) => {
+      await limit(req, "orders", 15, 3600);
       const input = orderSchema.parse(await body(req));
       const ids = [...new Set(input.items.map((i) => i.productId))];
       const rows = await sql`SELECT id, data FROM products WHERE active AND id = ANY(${ids})`;
@@ -92,6 +98,7 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/orders\/(TT-[0-9A-F]{8})\/payment$/,
     async (req, [ref]) => {
+      await limit(req, "utr", 10, 3600);
       const { utr, phone } = upiPaymentSchema.parse(await body(req));
       const rows = await sql`
         UPDATE orders SET payment_reference = ${utr}, payment_status = 'verifying', updated_at = now()
@@ -105,7 +112,7 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/submissions\/(custom-order|workshop|contact|newsletter)$/,
     async (req, [type]) => {
-      // shortcut: no CAPTCHA/rate limit on public forms; add Vercel Firewall rate limiting if spam appears.
+      await limit(req, "forms", 20, 3600); // shortcut: no CAPTCHA; per-IP limit only. Add Turnstile if bots rotate IPs.
       const data = submissionSchemas[type as SubmissionType].parse(await body(req));
       const ref = reference(type === "newsletter" ? "NL" : type === "workshop" ? "WS" : type === "contact" ? "MSG" : "CO");
       await sql`INSERT INTO submissions (reference, type, data) VALUES (${ref}, ${type}, ${JSON.stringify(data)}::jsonb)
@@ -117,7 +124,6 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/upload$/,
     async (req) => {
-      // shortcut: public custom/ uploads have no rate limit (5 MB images only); add a Vercel Firewall rate limit if abused.
       const result = await handleUpload({
         request: req,
         body: (await body(req)) as HandleUploadBody,
@@ -125,6 +131,7 @@ const routes: [string, RegExp, Handler][] = [
           const adminOnly = pathname.startsWith("products/") || pathname.startsWith("workshops/");
           if (adminOnly) requireAdmin(req);
           else if (!pathname.startsWith("custom/")) throw new HttpError(400, "Invalid upload path");
+          else await limit(req, "uploads", 20, 3600);
           return { allowedContentTypes: ["image/jpeg", "image/png", "image/webp"], maximumSizeInBytes: 5 * 1024 * 1024, addRandomSuffix: true };
         },
       });
@@ -137,6 +144,7 @@ const routes: [string, RegExp, Handler][] = [
     "POST",
     /^\/api\/admin\/login$/,
     async (req) => {
+      await limit(req, "login", 10, 900);
       const { password } = (await body(req)) as { password?: unknown };
       if (!checkPassword(password)) {
         await new Promise((r) => setTimeout(r, 600)); // slows down password guessing
@@ -163,6 +171,7 @@ const routes: [string, RegExp, Handler][] = [
         getSettings(),
       ]);
       return json({
+        weakPassword: weakPassword(),
         orders,
         submissions,
         products: products.map((r) => ({ active: r.active, product: r.data })),
@@ -260,8 +269,13 @@ const routes: [string, RegExp, Handler][] = [
 ];
 
 async function handler(req: Request): Promise<Response> {
-  const { pathname } = new URL(req.url);
+  const url = new URL(req.url);
+  const { pathname } = url;
   try {
+    // Admin changes must come from this site's own pages (defence in depth on top of SameSite cookies).
+    const origin = req.headers.get("origin");
+    if (pathname.startsWith("/api/admin/") && req.method !== "GET" && origin && new URL(origin).host !== url.host)
+      throw new HttpError(403, "Request blocked");
     let pathMatched = false;
     for (const [method, pattern, fn] of routes) {
       const m = pattern.exec(pathname);

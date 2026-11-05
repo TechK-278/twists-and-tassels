@@ -8,7 +8,9 @@ const secret = () => {
   if (!s || s.length < 32) throw new Error("SESSION_SECRET is missing or too short");
   return s;
 };
-const sign = (exp: number) => createHmac("sha256", secret()).update(`admin.${exp}`).digest("base64url");
+// The password's hash is part of the signature, so changing ADMIN_PASSWORD signs everyone out.
+const passwordHash = () => createHash("sha256").update(process.env.ADMIN_PASSWORD ?? "").digest("hex");
+const sign = (exp: number) => createHmac("sha256", secret()).update(`admin.${exp}.${passwordHash()}`).digest("base64url");
 const sameBytes = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 
 /** Constant-time password check against ADMIN_PASSWORD. */
@@ -18,6 +20,9 @@ export function checkPassword(input: unknown): boolean {
   const h = (v: string) => createHash("sha256").update(v).digest();
   return sameBytes(h(input), h(expected));
 }
+
+/** True when ADMIN_PASSWORD is too short to resist guessing; the admin panel shows a warning. */
+export const weakPassword = () => (process.env.ADMIN_PASSWORD ?? "").length < 12;
 
 export function sessionCookie(): string {
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE;

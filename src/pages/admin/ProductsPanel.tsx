@@ -245,7 +245,7 @@ function ProductEditorForm({ id }: { id: string }) {
               </Select>
             </Field>
             <Field id="p-slug" label="Web address" hint={`Shown as /product/${p.slug || "…"}`}>
-              <Input value={p.slug} onChange={(e) => set("slug", slugify(e.target.value))} required pattern="[a-z0-9-]{2,80}" />
+              <Input value={p.slug} onChange={(e) => set("slug", slugify(e.target.value))} required pattern="[a-z0-9\-]{2,80}" />
             </Field>
             <Field id="p-short" label="Short description" hint="One line, shown in quick view and search." className="sm:col-span-2">
               <Input value={p.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} required maxLength={240} />

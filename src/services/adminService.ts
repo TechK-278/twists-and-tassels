@@ -46,6 +46,7 @@ export interface StoreSettings {
 }
 
 export interface AdminData {
+  weakPassword: boolean;
   orders: AdminOrder[];
   submissions: Submission[];
   products: { active: boolean; product: Product }[];

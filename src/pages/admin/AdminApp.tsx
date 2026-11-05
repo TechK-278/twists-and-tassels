@@ -66,8 +66,12 @@ export default function AdminApp() {
   ];
 
   const signOut = async () => {
-    await adminService.logout().catch(() => undefined);
-    setState({ kind: "login" });
+    try {
+      await adminService.logout();
+      setState({ kind: "login" });
+    } catch {
+      toast.error("Couldn't sign out. Check your connection and try again."); // stay on screen: the session is still active
+    }
   };
 
   const ctx: AdminContext = { data, reload };
@@ -124,6 +128,15 @@ export default function AdminApp() {
         </div>
       </aside>
       <main className="min-w-0 px-4 py-6 sm:px-8 lg:py-10">
+        {data.weakPassword && (
+          <div role="alert" className="mb-6 rounded-2xl border border-danger/30 bg-blush-soft px-4 py-3 text-sm">
+            <p className="font-medium text-danger">Your admin password is too short to be safe.</p>
+            <p className="mt-1 text-ink">
+              Use at least 12 characters (a few words work well). Change it in Vercel → twists-and-tassels → Settings → Environment Variables →
+              ADMIN_PASSWORD, then redeploy. Everyone will be signed out.
+            </p>
+          </div>
+        )}
         <Suspense fallback={<div className="h-40 animate-shimmer rounded-2xl bg-blush-soft" />}>
           <Outlet context={ctx} />
         </Suspense>
