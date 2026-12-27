@@ -98,3 +98,12 @@ src/
 
 Payments: Cash on Delivery or UPI after confirmation (no online payment). To add Razorpay later, create the order in
 `POST /api/orders`, then confirm payment with Razorpay's webhook before marking it paid.
+
+## Security
+
+- **Admin:** signed HttpOnly cookie, 7-day session, ended by sign-out or by changing `ADMIN_PASSWORD`. Use 12+ characters; the panel warns if it is shorter.
+- **Rate limits (per IP, `api/_lib/ratelimit.ts`):** login 10 per 15 min, orders 15 per hour, forms 20 per hour, public uploads 20 per hour, UTR 10 per hour.
+- **Headers:** CSP and other security headers live in `vercel.json`. If you add an outside script, font or image host, add it to the CSP there. Test with `npm run build`, then `API_PROXY=http://localhost:5173 npx vite preview` while `npm run dev` runs.
+- **Secrets:** only in `.env.local` (git-ignored) and Vercel environment variables.
+
+**Local development uses the live database.** Orders, forms and admin edits made on localhost are real. Never save test values in Store settings, and keep `npm run test:api` free of writes to real settings.
